@@ -1435,7 +1435,14 @@
   /* The machine's Ngakarimojong for a reading, glossary-corrected, or null.
      A SPEAKER'S text always wins: localText() is checked first everywhere
      this is used, so the day Gordon's text lands for a reading this file
-     stops being read for it, with no code change. */
+     stops being read for it, with no code change.
+
+     Null is also what a FAILED draft returns (2026-12-13). machine-ngk.js
+     holds those in MACHINE_NGK_HELD instead, which nothing reads, so a
+     translation that broke a gate cannot reach a presenter looking exactly
+     like one that passed. The card falls back to English with the glossary
+     rail, which is the honest state: we have no Ngakarimojong we trust for
+     it yet. */
   function machineText(st) {
     return (st && window.MACHINE_NGK && window.MACHINE_NGK[st.id]) || null;
   }

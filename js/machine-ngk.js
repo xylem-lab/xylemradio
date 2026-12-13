@@ -22,20 +22,31 @@
    text lands, it wins and this file stops being read for that reading. */
 (function () {
   window.MACHINE_NGK = {
-    "s-dry": "Emam edou ageun Olap Loikanyetape tari Olap Loitomonetadiop\nKotoma Karamoja, Uganda\nIpunga ngilapyo ngiuni ngulu emam akimyet ikes itoodiunitos akipi ka akilem ngina edit.\nKingit ekansulo kon ngolo eyai akipi nguna eringa itiyae.",
-    "s-declared": "Abu apugan kolimo awonite anadisitriktan ngun ngolikanyaongon\nAneni a Karamoja, Uganda\nAingarakinio eya ngilapyo ngikanikapei ido edoluni ngireria 300,000.\nKingit ekansulo kon kori eswaman ngolo ka angaleu epite ngolo iwadikaere.",
-    "s-late": "Abu edou bu akiporo apak na\nKotoma Karamoja, Uganda\nAbu akoru kibiror anapak ke, aso ebuni akilem na aruwor naedit.\nKingit eyapiesi kon loka sub-county nuikamunitos ekinyomit loepoloi atipei.",
-    "s-loss": "98 ngikaru ngulu a ngimomwa apotu tolemutu Karamoja\nKotoma Karamoja, Uganda\nEjaasi ngikalia ka ngiboro ngidi ngulu epedorete alemun ekaru lo. Epedorete ngulu alalak agwel ngamuja.\nKingit ekansulo kon ngolo a kwap epite ngolo iwadikaere akingarakinio ngina a ngamuja kori ngina a ngisilinga.",
-    "s-deaths": "Itunga 19 alo Kotido atwakata anguna ka etenge\nKotido, Uganda\nAbu akimuj kiyooko ne ngilapyo ngulu alunyarosi. Yau ngidwe ngulu epalag ka ngulu edisiak anguna ka akiyok ikes tokona.\nKingit etimu ngolo a ngaokot a ngina a ecalo aipejokin idiotunganan daadang ngini epalag nooi ngini nyepedori alosit.",
-    "s-rain": "Ekot iyes akigeno edou loepol adepar ngolo a kire\nAneni a Karamoja, Uganda\nEbala akirot ngina a kire ebe edou ngolo epol nooi, ido elosi tari ngikaru ngulu ageunet ngulu a 2027.\nKilakara ngakipi ka tolot ngityang alokwap ngolo edit.",
-    "s-flood": "Eutai aijulakin iboro eringa edou egeuna\nKotoma Karamoja, Uganda\nEjaasi apugan ka Red Cross keda akiro nuikamunitos aiboisio nuepedorete aibiror ka akilelebun.\nKingit ekalokon loka sub-county arai ejai aiboisit kon toma aiwadikaet naka akidupori.",
-    "s-enso": "Epoloi eicor akolong adepar ngina etapit ekaru lo\nAni Karamoja, Uganda\nIkaru ikwa lu apotu koyangau edou ngolo apolon ka akilelebun na akipi.\nKitemokisi ngakipi nguna elosete ka toanyutu atemar epolokinitae ngatuny eringa edou nyedolu.",
-    "s-moderate": "Ejai awonite naedit ko Kotido ka Kaabong\nKotido, Uganda\nAkipi ka aiboisio nu itorere ngamesekin erae nguna aronok nooi. Erae akiro nu nguna elomunito alo Olap Loikanyetaongon, nai kireu aiboisit kon.\nKingit ekansulo kon ngolo eyakar ngakipi nguna eringa eyakatar ngakipi.",
-    "s-mild": "Eringa awonite ngina edit eyai Moroto, Napak ka Amudat\nMoroto, Uganda\nEtapit aiboisit na akoru aruwor ngina edit nai eringa iwuapit. Erae akiro nu nguna elomunito alo Olap Loikanyetaongon, angun kireu aiboisit kon.",
-    "s-stock": "Kisitiya ngamesekin eringa edou nyedoi\nAni Karamoja, Uganda\nErae ngityang ngulu epolok nooi a ngiboro a ngulu itiyaete ikes. Ekiwale ngina elelebunet eyauni adekasinei ka akimorikin ikes tokona apolou keng erae amamukau ikapun alotooma 2027.\nKingit ekalokon ngolo a sub-county ngakiro nguna itemokino kitemokinio ngakipi ka apaki ngina etakanunia akimorikin ngamesekin.",
-    "s-normal": "Ejaasi aiboisit ka ngakipi tooma Nabilatuk\nNabilatuk, Uganda\nEmamete awonite ne, nai ejaasi ngidisitriktan ngice ka awonite ngina erono nooi. Eringa atutubet ekoto akimuj ka akingarakinio ngina a ngityang.",
-    "s-ipc": "Itunga 673,000 ejaas ka etenge loepol noi\nKotoma Karamoja, Uganda\nErai na ageun Olap Loitomonetadiop kitoni Olap Loiyareit. Ikalia luipu epote aipuda agangat naka inyamat.\nIngisit eyapiesikon loka sub-county arai ejai ekal kon toma aiwadikaeta nuka agangat.",
-    "s-child": "Idwe ngulu edisiak ngulu edolete 154,200 ekotosi akiyar ngina a ngileec\nAneni a Karamoja, Uganda\nErae ngin atutubet ngina epol akilo apaki ngina a ngikaru a ngulu atuboros.\nYau ngidwe ngulu edisiak ngulu emam ibore kori ngulu egogongo neni a adekis aanyunet.",
-    "s-support": "Ejaasi aingarakinio naka ikapun ka inyamat ne\nKotido, Uganda\nEjai akiro nuikamunitos akimuj. Ingisi ekansulo kon kori eswaman loka angaleu epone loka aiwadikaun."
+    "s-dry": "Emam akiru ageun Olap Loikanyetape tari Olap Loitomonetadiop\nAni Karamoja, Uganda\nIyarei ngilapyo ngulu aoyak ikes itiditeuna ngakipi ka ngalupok.\nKingit ekansulo kon ngolo eyai ngakipi nguna eringa itiyae.",
+    "s-declared": "Abu apugan kolimok atemar ejai awonite aiboisio ngun ikanyaongon\nKotoma Karamoja, Uganda\nIngarakinit akiro ngun adaun ilapio ikanyape ido edoluni ngikalia 300,000.\nKingit ekansulo kon kori eswaman ngolo ka angaleu epone loka aiwadikaun.",
+    "s-late": "Abu edou kisyak akipor apaki na\nKotoma Karamoja, Uganda\nAponi kisibwounai akoru, angun erai akilem na ngina edit.\nKingit eyapiesi kon ngolo a sub-county nuikamunitos ekinyomit ngolo epoloi atipei.",
+    "s-loss": "98 ngikaru ngulu a ngimomwa apotu tolemutu Karamoja\nAni erai Karamoja, Uganda\nEjaasi ngikalia ka ngiboro ngidi ngulu epedorete akilem ekaru lo. Epedorete ngulu alalak agwelun akimuj.\nKingit ekansulo kon ngolo a kwap epite ngolo iwadikaere akingarakinio ngina a akimuj kori ngina a ikapun.",
+    "s-deaths": "Itunga 19 alo Kotido atwakata anguna ka etenge\nKotido, Uganda\nApotu inyamat kiyalolongi ne ilapio lu atuboros. Yau ngidwe ngulu epalag ka ngulu edisiak anguna ka akiyok ikes tokona.\nKingit etimu ngolo a ngangaleu alore aipejokin idiotunganan daadang ngini epalag nooi nyepedori alosit.",
+    "s-flood": "Eutai aijulakin iboro eringa edou nyedoi\nKotoma Karamoja, Uganda\nEjaasi apugan ka Red Cross keda akiro nuikamunitos aiboisio nuepedorete aibiror ka akalele.\nKingit sub-county kon arai ejai aiboisit kon toma aiwadikaet naka akidupori.",
+    "s-enso": "Epolokinit ekiwale ngina aoyan nooi akilo ngina etapit ekaru lo\nAni bo Karamoja, Uganda\nEputiput ngolo agogongon nooi, tari ngikaru ngulu egeunete 2027. Ikwa ngikaru ngul eyaunito edou ngolo apolon ka akilelebunet ngina akipi ne.\nKitemokisi ngakipi nguna elosete ka toanyutu atemar ejokuna ngatuny eringa edou nyedoluno.",
+    "s-moderate": "Ejai awonite ngina edit alo Kotido ka Kaabong\nKotido, Uganda\nAkipi ka aiboisio nu itorere ngamesekin ikes erono nooi. Erae akirot na ngina elomunit alo Olap Loikanyetaongon, nai toanyuwa a ne alotaun kon.\nKingit ekansulo kon ngolo eyakar ngakipi nguna eringa eyakatar ngakipi.",
+    "s-mild": "Eringa awonite ngina edit alo Moroto, Napak ka Amudat\nMoroto, Uganda\nEpedori akipi akitiya ngina edit nai eyai. Erae akirot na ngina elomunit anakaru ngina a ngikaru ngikanikaomwon, angun kireo aiboisit kon.",
+    "s-stock": "Kilipite ngityang akitacakinio eringa edou nyedoi\nAni Karamoja, Uganda\nErae ngityang ngulu epolok nooi a ngiboro a ngulu itiyaete ikes. Ekiwale ngina etepia eyauni adeka ka akinyasun ikes tokona apolou keng erae amamukar ikapun alotooma 2027.\nKingitakisi ngikapolok kus ngulu a sub-county nguna itemokino kitiyata ngakipi ka apaki ngina eponito akiyatakin akitacakinio ngityang.",
+    "s-normal": "Ejaasi aiboisit ka akipi Nabilatuk\nNabilatuk, Uganda\nEmamete awonite ne, nai ejaasi idisitriktan ice ka awonite naepol noi. Eringa atutubet ngin ekoto agangat naka inyamat ka itiang.",
+    "s-ipc": "Itunga 673,000 ejaas ka etenge loepol noi\nKotoma Karamoja, Uganda\nErai na ageun Olap Loitomonetadiop kitoni Olap Loiyareit. Ikalia luipu epote akiwar aingarakinio naka inyamat.\nIngisak eyapiesi kon loka sub-county arai ejai ekal kon toma aiwadikaeta nuka aingarakinio.",
+    "s-child": "Idwe ngulu edisiak 154,200 ekotosi akiyar ngina nyamat\nAneni a Karamoja, Uganda\nErae ngin atutubet ngina apolon akilo apaki ngina atubor.\nYau ngidwe ngulu epalag ka ngulu epalag neni a adekis aanyun.",
+    "s-support": "Ejaasi ikapun ka ingarakinio a ngamuja ne\nKotido, Uganda\nEjai akiyatakinio ngina a ngamuja. Kingit ekansulo kon kori eswaman ngolo a ngaokot epite ngolo iwadikaere."
+  };
+
+  /* Held back: these failed a gate in ngakarimojong.js, so machineText()
+     does not see them and their cards fall back to English with the
+     glossary rail. Nothing reads this object. It exists so the drafts are
+     not lost and so the omission above is visible rather than looking
+     like a reading nobody translated. They still reach Gordon on the
+     sheet, which is generated from the API output and not from here.
+     A gate failure usually means the ENGLISH grew too complex: see
+     withinCeiling() and gate 35. */
+  window.MACHINE_NGK_HELD = {
+    "s-rain": "Ekot iyes akigeno edou loepol adepar ngolo etapit\nKotoma Karamoja, Uganda\nEbala akirot ngina a ngakiro ebe edou ngolo epol adepar ngolo a ngapakio a daadang, ido elosi tari ageunet naka 2027.\nKitemokisi ngakipi nguna elosete ka tolot ngityang alokwap ngina edit."
   };
 }());

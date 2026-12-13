@@ -3428,3 +3428,26 @@ body[data-sheet="true"] { overflow: hidden; }
   margin-left: 8px;
   vertical-align: baseline;
 }
+
+/* ---- The map popup shows the whole reading (2026-12-13, Pradeep) ------
+
+   The rail clamps a card's body to one line and offers "more", which is
+   right there: it is a list you scan, and nine cards each three lines deep
+   is a page of scrolling before you reach the one you want.
+
+   The popup is not a list. You pressed a district on the map to open it,
+   so the reading in front of you is the one you asked for, and there is
+   nothing below it competing for the room. Cutting it at one line made a
+   reader click twice to finish a sentence they had already chosen to read,
+   and the second line is usually the one carrying the action.
+
+   Scoped to #popList so the rail keeps its clamp. "more" goes with it:
+   the ID beats the [data-clipped] rule that reveals it, and nothing is
+   clipped here for it to reveal. */
+#popList .xrAlertSay {
+  display: block;
+  -webkit-line-clamp: none;
+  max-width: none;
+}
+
+#popList .xrAlertMore { display: none; }

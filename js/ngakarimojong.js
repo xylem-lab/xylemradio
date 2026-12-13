@@ -70,6 +70,12 @@
      and never add a word that is merely similar, because overriding a word
      the workshop did not rule on would be the same mistake in reverse. */
   var API_VARIANTS = [
+    /* The model leaves the proper noun in English, so no Ngakarimojong
+       variant ever matched and the workshop's own word never landed.
+       Added 2026-12-13, when 'El Nino' entered the English body: on a
+       Ngakarimojong broadcast the handle a listener recognises is
+       Eputiput, which is what the workshop agreed it should be. */
+    { from: 'El Nino',            to: 'Eputiput',       of: 'el nino' },
     { from: 'Akamu',              to: 'Awonite',        of: 'drought' },
     { from: 'Apak na akamu',      to: 'Awonite ngina eyapaana', of: 'dry spell' },
     { from: 'Ekuse ka etepe',     to: 'Ngakiwalet',     of: 'climate' },

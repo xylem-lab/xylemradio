@@ -427,18 +427,33 @@ window.KARAMOJA = {
         body: 'The government and Red Cross have mapped areas at risk of landslides and flooding.',
         act: ['Ask your sub-county whether your area is on the mapped risk list.', 'Daily Monitor'],
         src: 'Daily Monitor, 27 October 2026, via the SERVIR Uganda hotspot analysis' },
-      /* "El Nino" is gone (2026-12-12, Pradeep). It is the name of a
-         pattern, not a description of it: a listener who does not already
-         know the term learns nothing from hearing it twice, and a presenter
-         has to explain it before the warning lands. The plain fact is that
-         the Pacific is warm this year, and that years like it brought
-         heavy rain here. The Ngakarimojong chart does carry 'el nino'
-         (Eputiput), so the term survives where it is understood. */
+      /* A proper name belongs in the body, never the headline
+         (2026-12-13, Pradeep, revising his own 2026-12-12 call).
+
+         The 12 Dec decision took "El Nino" out of this reading entirely,
+         on the grounds that it names a pattern rather than describing one.
+         Half right. It does not belong in the headline, which has to land
+         on its own. But a name is a HANDLE: the listener will hear it from
+         government radio, from the sub-county, from an NGO at the market.
+         If our broadcast is the only one that never says it, they cannot
+         tie our warning to the thing everyone else is naming, and the
+         alternative is absurd on its face ("there will be extra water in
+         the sea"). So the rule is: the headline says what is happening,
+         the body names it. The same goes for a named storm or flood.
+
+         The strength was never here either. "Warmer than usual" is true
+         of half a degree; NOAA has this at +2.5 and better than a 90
+         percent chance of a very strong event, running into early 2027.
+         This card's whole job is to make the rain reading believable, so
+         the magnitude is the part that was doing the work.
+
+         The Ngakarimojong chart carries 'el nino' (Eputiput), so the name
+         now reaches the body in both languages. */
       { id: 's-enso', arrived: '2026-11-18T16:40:00+03:00', from: '2026-11', to: null, basis: 'recorded', tone: 'info', cat: 'season',
         label: 'The ocean is warmer than usual this year',
-        body: 'Years like this one brought heavy rain and flooding here.',
+        body: 'A very strong El Nino, into early 2027. Years like it brought heavy rain and flooding here.',
         act: ['Clear drains and check that roofs are sound before the rain.', 'World Meteorological Organization'],
-        src: 'World Meteorological Organization' },
+        src: 'World Meteorological Organization. Strength and duration: NOAA CPC, ENSO Diagnostic Discussion and Oceanic Niño Index, November 2026' },
       /* Re-issued with the 20 Nov release (2026-12-11). This is the ONE
          district reading in the fixture that lands inside the three-day
          new window, which is what gives Kotido and Kaabong their radar
