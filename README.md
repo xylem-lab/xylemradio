@@ -8,8 +8,9 @@ language their audience speaks. This is a working prototype of that board.
 
 ## What it does
 
-Fourteen standing readings cover drought level by district, the seasonal rain
-forecast, livestock, hunger figures and the government drought declaration. Each one is
+Fifteen standing readings cover drought level by district, the seasonal rain
+forecast, flood preparedness, livestock, hunger figures and the government
+drought declaration. Each one is
 written as a short on-air message: a headline, the place, one line of what it
 means, and one action a listener can take.
 
@@ -35,8 +36,8 @@ The board handles that in two layers:
 2. **A glossary correction pass** that substitutes 34 climate terms agreed at
    local translation workshops back into the output.
 
-The second layer is not optional polish. Measured across all fourteen readings,
-the model used a workshop-agreed term **zero times out of seven opportunities**.
+The second layer is not optional polish. Measured across all fifteen readings,
+the model used a workshop-agreed term **zero times out of eight opportunities**.
 It is internally consistent, it has simply settled on different vocabulary than
 the workshops did. `applyGlossary()` in `js/ngakarimojong.js` puts the agreed
 terms back, preserving the case of what it replaced.

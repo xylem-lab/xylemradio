@@ -1592,19 +1592,23 @@
     return (Date.now() - at) > BROADCAST_CYCLE_MS;
   }
 
+  /* The reading's DATE, with no clock time. Nothing arrives on its own
+     here: every reading was written by hand from a broadcast script, an
+     agency report or a news story, and `arrived` is an authored field.
+     Printing "20 Nov, 9:12 AM" made the rail read as an inbox receiving a
+     live feed, which is a pipeline that does not exist. A date still
+     orders the rail and still ages a reading; a minute claims a moment.
+     Real send times are different and keep theirs: those come from
+     `stampOf(now)` when the operator actually presses broadcast. */
   function arrivedStamp(iso) {
     if (!iso) return '';
     var d = new Date(iso);
     if (isNaN(d)) return '';
-    var opts = {
-      timeZone: 'Africa/Kampala', day: 'numeric', month: 'short',
-      hour: 'numeric', minute: '2-digit', hour12: true
-    };
+    var opts = { timeZone: 'Africa/Kampala', day: 'numeric', month: 'short' };
     var here = new Date(K.asOfISO || iso);
     if (d.getUTCFullYear() !== here.getUTCFullYear()) opts.year = 'numeric';
     try {
-      return new Intl.DateTimeFormat('en-GB', opts).format(d)
-        .replace(/\s?(am|pm)/i, function (m) { return ' ' + m.trim().toUpperCase(); });
+      return new Intl.DateTimeFormat('en-GB', opts).format(d);
     } catch (e) {
       return iso.slice(0, 10);
     }

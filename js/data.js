@@ -401,11 +401,32 @@ window.KARAMOJA = {
         body: 'Food ran out here months ago. Take thin or weak children for care now.',
         act: ['Ask the village health team to visit anyone too weak to walk.', 'Broadcast script, November 2026'],
         src: 'Daily Monitor, 21 October 2026' },
-      { id: 's-rain', arrived: '2026-11-06T15:20:00+03:00', from: '2026-10', to: '2026-12', basis: 'started', tone: 'info', cat: 'rain',
+      /* The window ran to December until 2026-12-13. The SERVIR Uganda
+         hotspot page's November update says the rains are expected to
+         continue into early 2027, which is two months of flood exposure
+         our own reading was telling presenters had ended. The household
+         action is unchanged: clearing drains and moving herds off low
+         ground is what a listener does either way. What changed is how
+         long they have to keep doing it. */
+      { id: 's-rain', arrived: '2026-11-06T15:20:00+03:00', from: '2026-10', to: '2027-02', basis: 'started', tone: 'info', cat: 'rain',
         label: 'Expect heavier rain than usual',
-        body: 'The forecast says more rain than normal.',
+        body: 'The forecast says more rain than normal, running into early 2027.',
         act: ['Clear drains and move herds off low ground.', 'ICPAC seasonal outlook'],
-        src: 'ICPAC seasonal outlook, October to December, 63 percent chance' },
+        src: 'ICPAC seasonal outlook, October to December, 63 percent chance. Extended window: SERVIR Uganda hotspot analysis, November update' },
+
+      /* Karamoja is rated act now partly for being flood-prone, and a
+         response is already moving. Nothing on the board said so: every
+         flood reading we had told a listener what to do themselves, and
+         none told them help was being placed nearby or that they could
+         ask whether their own area was on the mapped list. That is the
+         kind of thing a presenter can only pass on if somebody puts it
+         in front of them. Sourced to the Daily Monitor report the
+         hotspot analysis cites as U1, not to the analysis itself. */
+      { id: 's-flood', arrived: '2026-11-20T09:00:00+03:00', from: '2026-10', to: null, basis: 'started', tone: 'warning', cat: 'aid',
+        label: 'Supplies are being moved in before the rains',
+        body: 'The government and Red Cross have mapped areas at risk of landslides and flooding.',
+        act: ['Ask your sub-county whether your area is on the mapped risk list.', 'Daily Monitor'],
+        src: 'Daily Monitor, 27 October 2026, via the SERVIR Uganda hotspot analysis' },
       /* "El Nino" is gone (2026-12-12, Pradeep). It is the name of a
          pattern, not a description of it: a listener who does not already
          know the term learns nothing from hearing it twice, and a presenter
