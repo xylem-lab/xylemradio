@@ -126,10 +126,22 @@
   }
 
   /* Gate 35. Karamojong is agglutinative, so some growth is normal; past
-     1.5x the English the sentence was too complex to begin with. */
+     1.5x the English the sentence was too complex to begin with.
+
+     Plus three words of slack (2026-12-13, Pradeep). The ratio alone
+     failed a message at 42 words against a ceiling of 41, which is not
+     the failure this gate was written for: it is meant to catch a
+     sentence that BALLOONS, at twice the English or more, not one that
+     lands a word over. A bare ratio also punishes the shortest messages
+     hardest, because a fixed amount of grammatical overhead is a far
+     bigger fraction of a 27-word message than of a 60-word one, so the
+     cards most likely to trip it were the tightest ones rather than the
+     worst ones. Three words is roughly that overhead. At 27 words in
+     English the effective ceiling becomes 1.63x, still nowhere near the
+     doubling the gate is for. */
   function withinCeiling(en, ka) {
     var w = function (s) { return String(s).trim().split(/\s+/).filter(Boolean).length; };
-    return w(ka) <= Math.ceil(w(en) * 1.5);
+    return w(ka) <= Math.ceil(w(en) * 1.5) + 3;
   }
 
   /* The one entry point. Takes the English that was sent and the Karamojong

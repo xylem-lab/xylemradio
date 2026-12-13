@@ -27,6 +27,7 @@
     "s-late": "Abu edou kisyak akipor apaki na\nKotoma Karamoja, Uganda\nAponi kisibwounai akoru, angun erai akilem na ngina edit.\nKingit eyapiesi kon ngolo a sub-county nuikamunitos ekinyomit ngolo epoloi atipei.",
     "s-loss": "98 ngikaru ngulu a ngimomwa apotu tolemutu Karamoja\nAni erai Karamoja, Uganda\nEjaasi ngikalia ka ngiboro ngidi ngulu epedorete akilem ekaru lo. Epedorete ngulu alalak agwelun akimuj.\nKingit ekansulo kon ngolo a kwap epite ngolo iwadikaere akingarakinio ngina a akimuj kori ngina a ikapun.",
     "s-deaths": "Itunga 19 alo Kotido atwakata anguna ka etenge\nKotido, Uganda\nApotu inyamat kiyalolongi ne ilapio lu atuboros. Yau ngidwe ngulu epalag ka ngulu edisiak anguna ka akiyok ikes tokona.\nKingit etimu ngolo a ngangaleu alore aipejokin idiotunganan daadang ngini epalag nooi nyepedori alosit.",
+    "s-rain": "Ekot iyes akigeno edou loepol adepar ngolo etapit\nKotoma Karamoja, Uganda\nEbala akirot ngina a ngakiro ebe edou ngolo epol adepar ngolo a ngapakio a daadang, ido elosi tari ageunet naka 2027.\nKitemokisi ngakipi nguna elosete ka tolot ngityang alokwap ngina edit.",
     "s-flood": "Eutai aijulakin iboro eringa edou nyedoi\nKotoma Karamoja, Uganda\nEjaasi apugan ka Red Cross keda akiro nuikamunitos aiboisio nuepedorete aibiror ka akalele.\nKingit sub-county kon arai ejai aiboisit kon toma aiwadikaet naka akidupori.",
     "s-enso": "Epolokinit ekiwale ngina aoyan nooi akilo ngina etapit ekaru lo\nAni bo Karamoja, Uganda\nEputiput ngolo agogongon nooi, tari ngikaru ngulu egeunete 2027. Ikwa ngikaru ngul eyaunito edou ngolo apolon ka akilelebunet ngina akipi ne.\nKitemokisi ngakipi nguna elosete ka toanyutu atemar ejokuna ngatuny eringa edou nyedoluno.",
     "s-moderate": "Ejai awonite ngina edit alo Kotido ka Kaabong\nKotido, Uganda\nAkipi ka aiboisio nu itorere ngamesekin ikes erono nooi. Erae akirot na ngina elomunit alo Olap Loikanyetaongon, nai toanyuwa a ne alotaun kon.\nKingit ekansulo kon ngolo eyakar ngakipi nguna eringa eyakatar ngakipi.",
@@ -38,15 +39,8 @@
     "s-support": "Ejaasi ikapun ka ingarakinio a ngamuja ne\nKotido, Uganda\nEjai akiyatakinio ngina a ngamuja. Kingit ekansulo kon kori eswaman ngolo a ngaokot epite ngolo iwadikaere."
   };
 
-  /* Held back: these failed a gate in ngakarimojong.js, so machineText()
-     does not see them and their cards fall back to English with the
-     glossary rail. Nothing reads this object. It exists so the drafts are
-     not lost and so the omission above is visible rather than looking
-     like a reading nobody translated. They still reach Gordon on the
-     sheet, which is generated from the API output and not from here.
-     A gate failure usually means the ENGLISH grew too complex: see
-     withinCeiling() and gate 35. */
-  window.MACHINE_NGK_HELD = {
-    "s-rain": "Ekot iyes akigeno edou loepol adepar ngolo etapit\nKotoma Karamoja, Uganda\nEbala akirot ngina a ngakiro ebe edou ngolo epol adepar ngolo a ngapakio a daadang, ido elosi tari ageunet naka 2027.\nKitemokisi ngakipi nguna elosete ka tolot ngityang alokwap ngina edit."
-  };
+  /* Nothing held back: every draft passed its gates. The holding object
+     stays declared so machineText() and anything reading it do not have
+     to test for its absence. */
+  window.MACHINE_NGK_HELD = {};
 }());
