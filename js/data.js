@@ -327,7 +327,7 @@ window.KARAMOJA = {
     gap:    { label: 'No reading', fed: true  },
     heat:   { label: 'Heat',       fed: false },
     water:  { label: 'Water',      fed: false },
-    stock:  { label: 'Livestock',  fed: false }
+    stock:  { label: 'Livestock',  fed: true  }
   },
 
   timeline: {
@@ -439,12 +439,33 @@ window.KARAMOJA = {
         label: 'Mild drought in Moroto, Napak and Amudat',
         body: 'Pasture here is thin but holding. This reading is from September, so check locally.',
         src: 'Broadcast script, September 2026' },
+      /* Was "Normal conditions in Nabilatuk and Nakapiripirit" (fixed
+         2026-12-13). Our September drought reading puts these two at normal,
+         and the SERVIR hotspot analysis we link to as "See more" rates ALL
+         NINE districts "act now" on a different basis: El Nino exposure,
+         agro-pastoral livelihoods and food insecurity, not drought class.
+         Both are true, but a presenter reading the old headline could tell
+         listeners those districts are fine while the page behind our own
+         source link says act now. So the headline states the local fact and
+         the body states the regional rating. */
+      /* Livestock, added 2026-12-13. The board carried nothing on animals,
+         in a region the hotspot analysis classifies as agro-pastoral. Its
+         interventions are food aid first and then "vaccinate livestock and
+         rehabilitate water points"; its one "what to watch" is livestock
+         condition into the 2027 lean season. Sourced to FAO GIEWS, which is
+         where that guidance comes from (G1 in the platform's own table),
+         rather than to the platform page that relays it. */
+      { id: 's-stock', arrived: '2026-11-18T09:00:00+03:00', from: '2026-10', to: null, basis: 'started', tone: 'warning', cat: 'stock',
+        label: 'Get herds vaccinated before the rains',
+        body: 'Animals are the main livelihood here. Wet ground spreads disease and losing them now means no income through 2027.',
+        act: ['Ask your sub-county which water points have been repaired and when the next vaccination round is.', 'FAO GIEWS'],
+        src: 'FAO GIEWS anticipatory actions, via the SERVIR Uganda hotspot analysis' },
       { id: 's-normal', arrived: '2026-10-30T10:35:00+03:00', from: '2026-09', to: null, basis: 'recorded', tone: 'normal', cat: 'dry',
         districts: ['nabilatuk', 'nakapiripirit'],
-        reading: true, short: 'Normal conditions',
-        label: 'Normal conditions in Nabilatuk and Nakapiripirit',
-        body: 'Pasture and water are holding here. Other districts are not, so do not say Karamoja is safe.',
-        src: 'Broadcast script, September 2026' },
+        reading: true, short: 'Pasture holding',
+        label: 'Pasture and water are holding in Nabilatuk',
+        body: 'No drought here, but other districts have it worse. The region still needs food and livestock help.',
+        src: 'Broadcast script, September 2026. Regional rating: SERVIR Global Risk Platform' },
       /* The "no local reading" notice is GONE (2026-12-13, Pradeep: "if
          there is a circle, it means there should be an alert"). It was a
          row in the feed, a chip in the filters and a circle on the map,
