@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en" data-ds="v1" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>XylemRadio</title>
+<meta name="description" content="The season in Karamoja, as the record tells it. For radio presenters.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<link rel="stylesheet" href="css/tokens.css?v=3">
+<link rel="stylesheet" href="css/components.css?v=3">
+<link rel="stylesheet" href="css/season.css?v=3">
+</head>
+<body data-view="season">
+
+<!-- Containers only. Every control on this page is written by
+     js/components.js, so gate X8 can fail any hand-rolled one. -->
+
+<main class="season" id="season" data-scene="rain">
+
+  <div class="seasonGround" aria-hidden="true">
+    <div class="seasonGroundLayer" id="groundA" data-on="true"></div>
+    <div class="seasonGroundLayer" id="groundB"></div>
+  </div>
+  <div class="seasonMotion" id="seasonMotion" aria-hidden="true"></div>
+
+  <div class="seasonInner">
+
+    <header class="seasonTop">
+      <span class="seasonMark">XylemRadio</span>
+      <span id="phaseChip"></span>
+      <span class="grow"></span>
+      <span id="themeSwitch"></span>
+    </header>
+
+    <p class="seasonHead" id="seasonHead"></p>
+
+    <div class="seasonGap"></div>
+
+    <div class="seasonNow">
+      <span class="seasonNowTop" id="seasonNowTop"></span>
+      <h1 class="seasonRead" id="seasonRead"></h1>
+      <p class="seasonMeta" id="seasonMeta"></p>
+    </div>
+
+    <section class="seasonStill" aria-labelledby="stillHeading">
+      <p class="seasonStillHeading" id="stillHeading"></p>
+      <ul class="seasonStillList" id="stillList"></ul>
+    </section>
+
+    <div class="seasonScrubRow">
+      <span id="playHost"></span>
+      <span class="seasonScrubHost" id="scrubHost"></span>
+    </div>
+
+    <nav class="seasonRail" id="rail" aria-label="District"></nav>
+
+  </div>
+</main>
+
+<script src="js/components.js?v=3"></script>
+<script src="js/data.js?v=3"></script>
+<script src="js/season.js?v=3"></script>
+</body>
+</html>

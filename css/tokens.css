@@ -1,0 +1,979 @@
+/* ===========================================================================
+   XylemRadio tokens — inherited from the Jeevy / Ferrum design system.
+
+   This is the ONLY file in the project permitted to hold a colour literal.
+   `scripts/check_compliance.py` gate X7 enforces that; everything else binds
+   `var(--token)`.
+
+   Three layers, in order:
+     1. primitive/*   raw values, reference only. Never bound by a component.
+     2. semantic/*    what Jeevy ships. Same names, same values, so a rule
+                      written here would drop into the portal unchanged.
+     3. domain/*      this product's own vocabulary (the drought scale),
+                      aliased ONTO the semantic status families so the whole
+                      palette can move off terracotta by editing layer 1.
+
+   Scope is [data-ds="v1"], matching the portal, so an un-opted element keeps
+   browser defaults rather than silently inheriting a half-applied theme.
+   Dark is the base; light overrides. Both are complete.
+   =========================================================================== */
+
+:root {
+  /* ---- 1. PRIMITIVES — raw, reference only ---- */
+  /* CHARCOAL, not violet (2026-12-12, Pradeep). The board is National
+     Geographic's black-and-gold beside Xylem's terracotta and sand, and a
+     violet ground belonged to neither: it tinted every severity ring it
+     sat behind and put a third brand hue on screen that nothing owned.
+
+     Same trade as the 2026-12-11 violet turn, run backwards. Each value
+     keeps its OWN lightness and only its hue moves, so the rungs of the
+     ladder are untouched and nothing re-contrasts. Measured: 3.07 / 4.52 /
+     6.31 / 13.12 before, 3.21 / 4.58 / 6.11 / 12.93 after, every rung
+     within 0.2 L* of the value it replaces. Green sits on the midpoint of
+     red and blue, so the ramp is a clean charcoal rather than a grey with
+     a cast in it; blue leads red by 6 to 10, which is Jeevy's own
+     technical charcoal and reads neutral rather than brown.
+
+     The names stay `navy` because every call site reads them and renaming
+     would unstyle the board. */
+  --base-navy:               #101418;
+  --base-navy-chrome:        #090C0F;
+  --base-navy-chrome-2:      #0D1014;
+  --base-deep-navy:          #1D2227;
+  --base-bg-hover-raw:       #252B35;
+  --base-bg-active-raw:      #2D333F;
+  --base-white:              #FFFFFF;
+  --base-sand:               #E3D5C0;
+  /* National Geographic's yellow, and the ONE thing it may colour: the
+     frame in the lockup. It is a BRAND mark, never a status (2026-12-12,
+     Pradeep). --lvl-mild is already a yellow and it means mild drought, so
+     a second yellow carrying no condition would make every gold thing on
+     screen look like a reading at a glance.
+
+     SUPERSEDED IN PART (2026-12-13): this yellow is now the primary ramp
+     below, so it is no longer lockup-only. The warning still stands where
+     it was aimed: never reach for it for a CHIP, a RING, a PIN or a
+     WARNING. Those carry a condition, and the board now has three yellows
+     near each other - this brand gold, the butter --new-soft, and
+     --warning at #E8A23D - so a gold thing that is not the brand and not
+     an action will be read as a severity. */
+  --base-natgeo-gold:        #FFCC00;
+  --base-text-secondary-raw: #A0B0C0;
+  --base-text-muted-raw:     #8F9CAA;
+
+  /* ---- The primary ramp: Nat Geo yellow, not terracotta ----------------
+     (2026-12-13, Pradeep: "change the primary color from terracotta
+     completely to yellow, whatever we're using right now, the Nat Geo
+     yellow".) The ramp is the SAME SIX JOBS the terracotta one had, which
+     is why the swap reaches the whole board from here: nothing outside
+     this file names a hex.
+
+     Yellow does not do everything terracotta did, and the two it cannot do
+     are the reason this ramp has eight entries where the old one had six.
+     Measured, not assumed:
+
+       - A FILL CANNOT CARRY WHITE. #FFCC00 against white is 1.51:1,
+         against the chrome black 12.94:1. So --text-on-primary flips from
+         white to near-black. A yellow button with a white label is the one
+         way to make this change unreadable.
+       - IN LIGHT MODE IT CANNOT BE TEXT OR A MARK. #FFCC00 on white is
+         1.51:1, so both -deep shades exist: they are the same hue walked
+         down in value until they clear 4.5 and 3.0 against the light CARD
+         (#F6F6F6), the harder of card and page.
+
+     On dark it needs no help at all: 10.30 on a card, 12.08 on the canvas.
+     That is the half of the board this prototype is actually read on. */
+  --base-gold:          var(--base-natgeo-gold);  /* #FFCC00, the fill */
+  --base-gold-hover:    #FFD633;   /* on chrome black: 13.90 */
+  --base-gold-active:   #E5B200;   /* on chrome black:  9.97 */
+  --base-gold-bright:   #FFCC00;
+  --base-gold-link:     #FFCC00;   /* dark link text: 10.30 on a card */
+  --base-gold-mark:     #FFCC00;   /* dark mark:      12.08 on canvas */
+  --base-gold-deep:     #8A6E00;   /* LIGHT link text: 4.51 card, 4.87 white */
+  --base-gold-deep-mark:#AD8B00;   /* LIGHT mark:      3.00 card, 3.25 white */
+
+  --base-success:            #22B573;
+  --base-success-bright:     #3DDB94;
+  --base-warning:            #E8A23D;
+  --base-warning-bright:     #F2BD66;
+  --base-error:              #E5484D;
+  --base-error-bright:       #F87171;
+  /* The Live red. It is NOT --base-error: that red is the severity scale,
+     which says how bad a reading is, and Live says only that this reading
+     is current. One red for one job, the same in both themes, because a
+     broadcast mark that changes shade with the theme reads as two states. */
+  --base-live:               #FF3B30;
+  --base-info:               #2FA8D5;
+  --base-info-bright:        #7CB8FF;
+  --base-slate-soft:         #667380;
+  --base-ink:                #0F172A;
+
+  /* ---- GEOMETRY — mode-invariant, so it lives on the bare root ---- */
+
+  /* The three-tier shape contract. Chrome and cells square, controls and
+     fields 4, surfaces 6, counts and people full. */
+  --radius-none:    0px;
+  --radius-control: 4px;
+  --radius-field:   4px;
+  --radius-surface: 6px;
+  --radius-full:    9999px;
+
+  /* The 4px grid. 6 is the one off-grid value (label to control) and is
+     written as a literal at its call sites, visible in review. */
+  --space-1: 4px;   --space-2: 8px;   --space-3: 12px;  --space-4: 16px;
+  --space-5: 20px;  --space-6: 24px;  --space-8: 32px;  --space-10: 40px;
+  --space-12: 48px; --space-16: 64px;
+  --label-gap: 6px;
+
+  /* The control ladder. There is no fourth tier. */
+  --h-lg: 36px;  --h-md: 32px;  --h-sm: 28px;
+  --pad-lg: 16px; --pad-md: 12px; --pad-sm: 8px;
+
+  /* Chips are NOT on that ladder. Passive metadata, three tiers of their own,
+     each a rung tighter for a count badge than for a chip. */
+  --chip-sm: 20px; --chip-md: 24px; --chip-lg: 32px;
+  --badge-sm: 18px; --badge-md: 22px; --badge-lg: 30px;
+
+  /* The glove-touch boundary. Anything pressable below this gets a 44x44
+     ::after; gate X3 checks it is actually there. */
+  --touch: 44px;
+
+  /* ---- TYPE — the six Jeevy textStyles, plus two documented branches ---- */
+  --font-ui:   'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  --font-read: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  /* No monospace anywhere. Figures set in Inter with tabular-nums. */
+  --font-mono: var(--font-ui);
+
+  --text-cover: 52px;  --leading-cover: 58px;
+  --text-xl:    38px;  --leading-xl:    46px;
+  --text-lg:    18px;  --leading-lg:    24px;
+  --text-md:    13px;  --leading-md:    18px;
+  --text-sm:    12px;  --leading-sm:    16px;
+  --text-xs:    10px;  --leading-xs:    12px;   /* column heads only (gate X6) */
+
+  /* Reading tier: text that stacks or wraps, rather than one line. */
+  --leading-read-sm: 18px;
+  --leading-read:    20px;
+
+  /* BRANCH. Jeevy tops out at 38px for a cover headline because nothing in a
+     fab-shop OS is spoken aloud. This product is nothing else: a presenter
+     reads off the screen at arm's length. Fluid 23-28px on 1.58. */
+  --text-air: clamp(23px, 1.75vw, 28px);
+  --leading-air: 1.58;
+
+  --tracking-dense: 0.08em;
+  --tracking-chip:  0;
+
+  /* ---- MOTION — Jeevy's curves and durations ---- */
+  --ease:            cubic-bezier(0.16, 1, 0.3, 1);     /* ease-out-expo */
+  --ease-spring:     cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* Panels that slide in (2026-12-12, Pradeep: "not linear, slow then fast
+     then slow, bouncy"). It eases in, runs through the middle, then
+     overshoots a little and settles. Declared ONCE here so every drawer,
+     sheet and panel moves the same way: a second hand-written bezier in a
+     feature stylesheet is how two drawers end up with two personalities. */
+  --ease-drawer:     cubic-bezier(0.62, -0.12, 0.23, 1.22);
+  --dur-drawer:      440ms;
+  --dur-instant:     150ms;
+  --dur-fluid:       300ms;
+  --dur-settle:      420ms;
+}
+
+/* =========================================================================
+   2. SEMANTIC — dark is the base, exactly as the portal ships it
+   ========================================================================= */
+
+[data-ds="v1"] {
+  color-scheme: dark;
+
+  /* Monotonic L* surface ladder. Never a drop shadow for depth. */
+  --bg-chrome:   var(--base-navy-chrome);
+  --bg-chrome-2: var(--base-navy-chrome-2);
+  --bg-surface:  var(--base-navy);
+  --bg-elevated: var(--base-deep-navy);
+  --bg-hover:    var(--base-bg-hover-raw);
+  --bg-active:   var(--base-bg-active-raw);
+  --row-hover:   var(--bg-hover);
+
+  /* Translucent sand. A solid border the value of its surface disappears. */
+  --border:          rgba(227, 213, 192, 0.14);
+  --border-subtle:   rgba(227, 213, 192, 0.08);
+  --border-strong:   rgba(227, 213, 192, 0.26);
+  --border-card:     rgba(227, 213, 192, 0.08);
+  --divider:         rgba(227, 213, 192, 0.16);
+  --divider-strong:  rgba(227, 213, 192, 0.24);
+
+  --text-primary:   var(--base-white);
+  --text-secondary: var(--base-text-secondary-raw);
+  --text-muted:     var(--base-text-muted-raw);
+  --text-sand:      var(--base-sand);
+  /* NEAR-BLACK on the primary fill, not white (2026-12-13). The fill is
+     Nat Geo yellow now: white on it is 1.51:1 and unreadable, the chrome
+     black is 12.94:1. This single line is what keeps every primary button
+     legible through the swap. */
+  --text-on-primary: var(--base-ink-deep, #0A0C10);
+
+  /* Gold split by job: --primary is a FILL that carries a NEAR-BLACK label
+     (see --text-on-primary above; it was white under terracotta),
+     --primary-mark is a LINE drawn on the surface, --link is link TEXT. */
+  --primary:        var(--base-gold);
+  --primary-hover:  var(--base-gold-hover);
+  --primary-active: var(--base-gold-active);
+  --primary-bright: var(--base-gold-bright);
+  --primary-mark:   var(--base-gold-mark);
+  --link:           var(--base-gold-link);
+  /* The unread dot. A MARK drawn on the surface, so it takes the mark
+     shade, not the link shade: it carries no text and never has to hold
+     4.5:1. Defined in BOTH themes on purpose - a token that exists in one
+     theme only is a mark that silently disappears in the other. */
+  --unread-dot:     var(--base-gold-mark);
+  /* The unread card's fill: a LIGHTER GREY, no hue at all (2026-12-13,
+     Pradeep: "like a lighter gray, not orange, not terracotta"). It was
+     mixed from the dot's colour, which tinted the card and made a list of
+     unread rows read as a coloured panel. A step up the same neutral
+     ladder every other surface sits on says "newer" without claiming a
+     meaning, and it leaves hue to the severity marks, which are the only
+     things on this board that should carry one.
+
+     5%, so it lands between the resting card and --bg-hover: an unread row
+     must still light up under the cursor, which it cannot do if it already
+     sits on the hover rung. */
+  --unread-fill:    color-mix(in srgb, var(--base-white) 5%,
+                              var(--bg-elevated));
+  /* "New" is butter, not a status hue. A 16% wash behind ordinary primary
+     text: amber on this board means a warning, and yellow TEXT cannot hold
+     4.5:1 at 12px, so the colour sits behind and the label stays plain. */
+  --new-soft:       rgba(232, 185, 49, 0.16);
+  --primary-soft:   rgba(255, 204, 0, 0.16);
+  --primary-border: rgba(255, 204, 0, 0.25);
+
+  /* 16% is the tint rule for every -soft, without exception. */
+  --success:        var(--base-success);
+  --success-bright: var(--base-success-bright);
+  --success-soft:   rgba(34, 181, 115, 0.16);
+  --success-border: rgba(34, 181, 115, 0.28);
+  --warning:        var(--base-warning);
+  --warning-bright: var(--base-warning-bright);
+  --warning-soft:   rgba(232, 162, 61, 0.16);
+  --warning-border: rgba(232, 162, 61, 0.28);
+  --error:          var(--base-error);
+  --error-bright:   var(--base-error-bright);
+  --error-soft:     rgba(229, 72, 77, 0.16);
+  --error-border:   rgba(229, 72, 77, 0.28);
+  --info:           var(--base-info);
+  --info-bright:    var(--base-info-bright);
+  --info-soft:      rgba(47, 168, 213, 0.16);
+
+  --neutral-soft-16: rgba(102, 115, 128, 0.16);
+
+  /* Surface-agnostic. Outline and ghost controls carry no fill of their own;
+     these lift whatever surface they land on. */
+  --overlay-hover:  rgba(255, 255, 255, 0.08);
+  --overlay-active: rgba(255, 255, 255, 0.12);
+
+  /* The terracotta selection wash, 8%. One pair, so one edit reaches every
+     selected row. Never a solid --primary fill: "you picked this" is not a
+     primary action, and it must not count against the one-primary limit. */
+  --nav-selected-bg:  rgba(156, 59, 34, 0.08);
+  --nav-selected-ink: var(--link);
+
+  --focus: var(--base-info-bright);
+  --shadow-popover: 0 8px 24px rgba(0, 0, 0, 0.32), 0 2px 6px rgba(0, 0, 0, 0.24);
+  /* A sheet floats higher than a popover and over a scrim of its own, so it
+     gets its own pair rather than borrowing the popover's. */
+  --sheet-scrim:  rgba(0, 0, 0, 0.56);
+  --shadow-sheet: 0 24px 64px rgba(0, 0, 0, 0.48), 0 2px 8px rgba(0, 0, 0, 0.32);
+
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+[data-ds="v1"][data-theme="light"] {
+  color-scheme: light;
+
+  --bg-chrome:   #E7E9ED;
+  --bg-chrome-2: #F1F3F5;
+  --bg-surface:  #F7F8FA;
+  --bg-elevated: #FFFFFF;
+  --bg-hover:    #E5E8EE;
+  --bg-active:   #DADFE7;
+  --row-hover:   rgba(15, 23, 42, 0.03);
+
+  --border:         rgba(15, 23, 42, 0.12);
+  --border-subtle:  rgba(15, 23, 42, 0.07);
+  --border-strong:  rgba(15, 23, 42, 0.22);
+  --border-card:    rgba(15, 23, 42, 0.09);
+  --divider:        var(--border-subtle);
+  --divider-strong: var(--border);
+
+  --text-primary:   var(--base-ink);
+  --text-secondary: #475569;
+  --text-muted:     #586371;
+  --text-sand:      #6E5F4C;
+
+  /* The -bright halves are TEXT colours. In light they have to go dark
+     enough to hold 4.5:1 at 12px, so they invert rather than brighten. */
+  /* The -deep golds, for the same reason the -bright halves invert here:
+     #FFCC00 is 1.51:1 on white and cannot be text or a mark in this
+     theme. --primary stays the brand yellow, because a fill is its own
+     surface and carries near-black ink. */
+  --link:           var(--base-gold-deep);
+  --primary-mark:   var(--base-gold-deep-mark);
+  --unread-dot:     var(--base-gold-deep-mark);
+  --unread-fill:    color-mix(in srgb, var(--base-ink) 4%,
+                              var(--bg-elevated));
+  --new-soft:       rgba(191, 142, 10, 0.16);
+  --success-bright: #136540;
+  --warning-bright: #76531F;
+  --error-bright:   #973033;
+  --info-bright:    #1C6682;
+
+  --overlay-hover:  rgba(15, 23, 42, 0.04);
+  --overlay-active: rgba(15, 23, 42, 0.08);
+
+  --shadow-popover: 0 8px 24px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.08);
+  --sheet-scrim:  rgba(15, 23, 42, 0.32);
+  --shadow-sheet: 0 24px 64px rgba(15, 23, 42, 0.18), 0 2px 8px rgba(15, 23, 42, 0.10);
+}
+
+/* =========================================================================
+   3. DOMAIN — the drought scale.
+
+   Aliases onto the semantic status families rather than introducing four new
+   hues. A status hue names a CONDITION, and these are conditions: moderate
+   drought is the harm, mild is the warning, normal is the clear state, and
+   "not named in the script" is an absence of information, so it takes the
+   neutral family and never a hue.
+
+   Swapping the palette later means editing layer 1. Nothing below changes.
+   ========================================================================= */
+
+[data-ds="v1"] {
+  --lvl-moderate:        var(--error);
+  --lvl-moderate-soft:   var(--error-soft);
+  --lvl-moderate-ink:    var(--error-bright);
+  --lvl-moderate-border: var(--error-border);
+
+  --lvl-mild:            var(--warning);
+  --lvl-mild-soft:       var(--warning-soft);
+  --lvl-mild-ink:        var(--warning-bright);
+  --lvl-mild-border:     var(--warning-border);
+
+  --lvl-normal:          var(--success);
+  --lvl-normal-soft:     var(--success-soft);
+  --lvl-normal-ink:      var(--success-bright);
+  --lvl-normal-border:   var(--success-border);
+
+  /* warning and info are tones the data carries but the four rungs above did
+     not cover, so two call sites had reached past the ladder for a raw status
+     token. A tone resolves to a colour HERE and nowhere else, which is the
+     whole point of this block. */
+  --lvl-warning:         var(--warning-bright);
+  --lvl-warning-soft:    var(--warning-soft);
+  --lvl-warning-ink:     var(--warning-bright);
+  --lvl-warning-border:  var(--warning-border);
+
+  --lvl-info:            var(--info-bright);
+  --lvl-info-soft:       var(--info-soft);
+  --lvl-info-ink:        var(--info-bright);
+  --lvl-info-border:     var(--info-border);
+
+  /* No reading on record. Grey on purpose: an absence is not a condition. */
+  --lvl-unstated:        var(--text-muted);
+  --lvl-unstated-soft:   var(--neutral-soft-16);
+  --lvl-unstated-ink:    var(--text-muted);
+  --lvl-unstated-border: var(--border-strong);
+
+  /* Map ground. A choropleth is terrain you read a card against, not a chart,
+     so the resting fill is a wash and only the focused district comes up. */
+  --map-fill-rest:  0.14;
+  --map-fill-focus: 0.52;
+  --map-fill-dim:   0.07;
+}
+
+/* ===========================================================================
+   SCENES.
+
+   An ambient is TWO swappable slots, never a picture: a ground (the gradient
+   below) and a motion layer drawn over it. Rainfall gets a sky; the other
+   categories get whatever ground belongs to them, and the same two slots
+   take it. That is why these are named by SEASON STATE, not by weather.
+
+   A ground stays inside a lightness band so --text-primary holds 4.5:1 over
+   it without a plate. The plate is for the dense meta line only.
+
+   Derived from documented rainfall state. Never from severity: a scene says
+   what the sky was doing, a meter says how bad it was, and conflating them
+   is how a screen starts asserting things the record does not.
+   =========================================================================== */
+[data-ds="v1"] {
+  --scene-growing-from: #0E1A16;
+  --scene-growing-to:   #16271F;
+  --scene-growing-mote: #4FA98A;
+
+  --scene-dry-from:     #1C1510;
+  --scene-dry-to:       #2A1E13;
+  --scene-dry-mote:     #C98A4B;
+
+  --scene-late-from:    #11161B;
+  --scene-late-to:      #1B2127;
+  --scene-late-mote:    #848B92;
+
+  --scene-rain-from:    #0D141C;
+  --scene-rain-to:      #152230;
+  --scene-rain-mote:    #5B9BD1;
+
+  --scene-ahead-from:   #101218;
+  --scene-ahead-to:     #181C24;
+  --scene-ahead-mote:   #6E7A88;
+
+  --scene-plate:        rgba(10, 12, 16, 0.55);
+  --scene-rule:         rgba(227, 213, 192, 0.16);
+}
+
+[data-ds="v1"][data-theme="light"] {
+  --scene-growing-from: #E8F3EC;
+  --scene-growing-to:   #D4E7DA;
+  --scene-growing-mote: #4E9B7C;
+
+  --scene-dry-from:     #FBF1E3;
+  --scene-dry-to:       #F1DEC3;
+  --scene-dry-mote:     #B87A33;
+
+  --scene-late-from:    #F2F0ED;
+  --scene-late-to:      #E2DFDB;
+  --scene-late-mote:    #70767C;
+
+  --scene-rain-from:    #EAF1F8;
+  --scene-rain-to:      #D5E4F1;
+  --scene-rain-mote:    #3F7FB8;
+
+  --scene-ahead-from:   #F3F5F8;
+  --scene-ahead-to:     #E5E9EF;
+  --scene-ahead-mote:   #68727E;
+
+  --scene-plate:        rgba(255, 255, 255, 0.62);
+  --scene-rule:         rgba(23, 26, 33, 0.14);
+}
+
+/* ===========================================================================
+   CANVAS WASH.                                                   2026-12-08
+
+   Apple Weather paints the whole screen in the condition you are looking at,
+   so you know what you have opened before you read a word of it. This is
+   that, for the centre column: one pale tint behind the reading cards, taken
+   from the WORST standing reading in the place on screen.
+
+   It is severity, not weather, and the names say so. The scene ladder above
+   is a different thing and the rule on it still holds - a scene claims what
+   the sky was doing, and nothing here claims that. A wash claims only how
+   loud the page is, which is a fact about the page.
+
+   ONE colour per state, not a gradient pair: the layer carries a fixed
+   downward mask, so the tint is strongest at the head and gone by the time
+   the column ends. That keeps a gradient's calm without a second token, and
+   it means the state can CROSS-FADE - background-color transitions, a
+   background-image does not.
+
+   Every value sits within a few points of its theme's --bg-surface, because
+   the cards on top are --bg-elevated and the reading has to stay the loudest
+   thing in the column.
+   =========================================================================== */
+[data-ds="v1"] {
+  --wash-severe: #251812;
+  --wash-watch:  #211C12;
+  --wash-calm:   #101D22;
+  --wash-quiet:  #171A21;
+}
+
+[data-ds="v1"][data-theme="light"] {
+  --wash-severe: #FBEADF;
+  --wash-watch:  #FCF3E0;
+  --wash-calm:   #E8F1F4;
+  --wash-quiet:  #F0F2F6;
+}
+
+/* ---------------------------------------------------------------------------
+   Glass, and the map ground.                                     2026-12-08
+
+   A fourth radius tier, and it is deliberate. The three-tier contract governs
+   things that sit IN the page: chrome at 0, controls at 4, data surfaces at 6.
+   A frosted panel floating over a live map is none of those. It is the iOS
+   sheet, and at 6px it reads as a dialog someone forgot to round. The tier is
+   gated (X11) so it cannot spread past the glass classes.
+
+   Every glass surface is a fill, a 1px inner stroke and a blur. The stroke is
+   what stops it dissolving into a busy map; the blur alone is not enough on a
+   terrain that already has texture.
+   --------------------------------------------------------------------------- */
+
+[data-ds="v1"] {
+  --radius-glass: 18px;
+  --radius-glass-sm: 12px;
+
+  --glass-fill:    rgba(18, 21, 28, 0.56);
+  --glass-fill-up: rgba(36, 42, 53, 0.58);
+  --glass-stroke:  rgba(227, 213, 192, 0.16);
+  --glass-hi:      rgba(255, 255, 255, 0.07);
+  --glass-shadow:  0 8px 32px rgba(0, 0, 0, 0.44), 0 1px 2px rgba(0, 0, 0, 0.30);
+  /* Nine pins at the panel shadow read as nine panels. A mark on a map
+     needs to lift off the tiles, not float above the page. */
+  --glass-shadow-soft: 0 2px 8px rgba(0, 0, 0, 0.34);
+  --glass-blur:    blur(22px) saturate(150%);
+
+  /* The drawer's two ends. Near-black at the top so the logo, the search
+     field and the tally sit on nothing, and a warm SAND-BRONZE as the lit
+     end, which the off-centre bloom carries (2026-12-12, Pradeep).
+
+     The glow was a bright violet. Two things were wrong with it: it was a
+     brand hue the product does not have, and it sat directly behind the
+     red, amber and green severity rings, which is the one place a strong
+     hue costs the most. Bronze is the warm end of the sand the rest of
+     the board already uses, so it belongs to Nat Geo's gold and Xylem's
+     terracotta at once without being either.
+
+     GOLD, not bronze (2026-12-13, Pradeep: "the UI looks flat black and
+     grey right now because --rail-glow lost all color saturation"). He was
+     right, and it is measurable rather than a matter of taste: mixed at
+     the bloom's hottest stop, the bronze landed on #171716, a chroma of
+     ONE. It was not a dim warm glow, it was grey with a warm name. The
+     violet it replaced read 24 there, which is why the drawer had depth
+     before and lost it.
+
+     #E5B200 is National Geographic's yellow taken one step down from
+     #FFCC00, and the step is the point: the mix percentages in board.css
+     were set around a mid-lightness hue, so the full gold (L* 84) would
+     have doubled the bloom's brightness and undone the two rounds of
+     smoothing this gradient already went through. At L* 75 it restores
+     the colour (chroma 35 at the peak, against the violet's 24) while
+     holding the luminosity near where the smoothed violet sat.
+
+     --rail-dark is true Nat Geo black now, warm rather than blue-black,
+     so the unlit end of the drawer belongs to the same family as the lit
+     one. The time-of-day aura varies the glow's shade, never its hue. */
+  --rail-dark:     #080704;
+  --rail-glow:     #E5B200;
+
+  /* Ink for the LIT end of the drawer. The page's --text-muted is read
+     against near-black and holds 9.2:1 there; over the violet at the
+     bottom of the same drawer it measured 2.9:1, so the second line of
+     every card near the bottom of the list was failing while the identical
+     line at the top was fine. One surface that changes lightness down its
+     own height needs ink chosen for its WORST point, not its average.
+     Measured 4.9:1 at the bottom and 13:1 at the top.
+
+     Warmed with the glow (2026-12-13): a warm white rather than a warm
+     grey, so the drawer's text belongs to the gold it sits on. Measured
+     against the hottest point of the gold bloom: 13.3:1 and 10.9:1. */
+  --rail-ink-dim:  #F2EDE3;
+  --rail-ink-mute: #DED7C9;
+
+  /* Frosted card: a 4% white fill over whatever the blur picks up, with a
+     hairline that is brighter at the top edge, which is where a real frosted
+     pane catches light. Not a solid --bg-elevated: a solid card over a
+     gradient cuts a flat rectangle out of it. */
+  --frost-fill:    rgba(255, 255, 255, 0.04);
+  --frost-stroke:  rgba(255, 255, 255, 0.10);
+  /* The unread card, on glass. TRANSLUCENT, like the card it steps up
+     from: an opaque fill would cut a flat rectangle out of the gold bloom
+     and undo the whole reason these cards are frosted. More white, no hue
+     (2026-12-13, Pradeep: "a lighter gray, not orange, not terracotta"):
+     4% to 10% is a clear step, and because it is still only white over the
+     blur the row keeps taking the colour of the part of the gradient it
+     happens to sit on, which a tint of its own would have painted over. */
+  --frost-fill-unread:   rgba(255, 255, 255, 0.10);
+  --frost-stroke-unread: rgba(255, 255, 255, 0.20);
+  --frost-blur:    blur(28px) saturate(170%);
+
+
+  /* The map ground. Land sits a rung above the canvas so district edges read;
+     the sea/void stays at the canvas so the region floats on it. */
+  /* TRUE grey, chroma 0 (2026-12-13, Pradeep: "prolly just do grey map,
+     no color"). The ground went violet, then neutral-with-a-blue-cast,
+     then warm ochre, and the ochre is what settled it: a tinted ground
+     competes with the pins standing on it. Red, amber, green and blue
+     each have to mean one condition, and every one of them reads
+     differently depending on the hue underneath. A map that is the one
+     surface on screen carrying NO colour is what lets the four severity
+     hues be the only colour that means anything.
+
+     The lightness ladder is the same one it has held through all four
+     revisions, because the spacing between the rungs is the contract and
+     the hue never was: void 3.32, land 20.33, water 11.26, which keeps
+     land-to-water at 9.1 and land-to-void at 17.0. Only the chroma moved,
+     14 / 16 / 10 down to zero.
+
+     The drawer keeps its gold bloom. That is brand, lit, and nothing is
+     measured against it. */
+  --map-void:   #0C0C0C;
+  /* The basemap is a VECTOR style now (2026-12-11), so land, water, borders
+     and labels are each a colour this file names, instead of one CSS filter
+     crushing a grey raster into purple. That filter could not tell land from
+     water, which is why the water used to be the same shade as the ground.
+     --map-tile-tint is gone with it. */
+  /* Lifted from #23192B (2026-12-11). That value was only ever the colour
+     BEHIND the old raster: what you actually saw was the tile filter's
+     output, a clearly brighter purple. Swapping to vector made the token
+     visible for the first time and the ground went muddy, which changed
+     the dark map when only the light one was meant to move. This is the
+     filtered look restored. */
+  --map-land:   #313131;
+  /* Water sits BELOW the land on the ladder in both themes: a river reads
+     as a cut through the ground, not a pane laid on top of it. */
+  --map-water:  #1E1E1E;
+  --map-road:   rgba(255, 255, 255, 0.13);
+  /* The district edge, drawn the way Citizen draws its coastline: a line
+     thin enough to be structure rather than content. It came off entirely
+     first (a white 14% hairline at 1px read as a second, competing map and
+     the eye found the mesh before the pins). The fix was never the line,
+     it was the WEIGHT and the HUE: at 0.3px in a neutral white it
+     describes the land without being read as information. The colour is
+     carried at a high alpha on purpose, because a faint colour at 0.3px
+     disappears into the tile under it. Untinted since 2026-12-13: a
+     boundary is the map's furniture, and furniture carries no hue here. */
+  --map-edge:   rgba(255, 255, 255, 0.72);
+  --map-focus:  rgba(255, 255, 255, 0.34);
+
+  /* Motion. A pin lands; a sheet rises. Different jobs, different curves. */
+  --dur-pop:  520ms;
+  --dur-rise: 460ms;
+}
+
+[data-ds="v1"][data-theme="light"] {
+  /* The unread card in LIGHT. White over white is nothing: the dark
+     theme's 10% white film is invisible here, so the step has to go the
+     other way, a thin ink wash DOWN from the card rather than light up
+     from it. Same idea, opposite direction, which is the rule for every
+     translucent token that crosses themes: the fill is relative to the
+     surface, not an absolute colour. Kept to 5% so it still sits below
+     the hover rung. */
+  --frost-fill-unread:   rgba(15, 23, 42, 0.05);
+  --frost-stroke-unread: rgba(15, 23, 42, 0.16);
+  /* The READ card in light. On a white page "raised" is whiter, and there
+     is nothing whiter than white, so the step is taken out of the read
+     rows instead of added to the unread ones. See the paired rules in
+     board.css: the direction differs by theme, the meaning does not. */
+  --frost-fill-read:     rgba(15, 23, 42, 0.045);
+  /* The unread dot's ring. The brand yellow is 1.51:1 on white and cannot
+     hold an edge of its own, so the ring supplies the boundary and the
+     dot keeps its colour. Dark needs none at 10:1. */
+  --unread-dot-ring:     rgba(15, 23, 42, 0.30);
+
+  --glass-fill:    rgba(255, 255, 255, 0.66);
+  --glass-fill-up: rgba(255, 255, 255, 0.80);
+  --glass-stroke:  rgba(15, 23, 42, 0.12);
+  --glass-hi:      rgba(255, 255, 255, 0.60);
+  --glass-shadow:  0 8px 32px rgba(15, 23, 42, 0.14), 0 1px 2px rgba(15, 23, 42, 0.08);
+  --glass-shadow-soft: 0 1px 4px rgba(15, 23, 42, 0.10);
+
+  /* --map-void is NOT overridden for light (2026-12-11). The basemap is the
+     dark Esri canvas in both themes, by the same reasoning as --map-glass
+     just below: a map carrying floating cards is a photograph, not a
+     document. This token was the one that got missed, and it is what drew
+     the grid over the map. Leaflet lays tiles at fractional sizes under
+     zoomSnap: 0 (256px styled, 215.27px rendered), so hairline gaps open
+     between them and show the CONTAINER through. The container is not
+     inside .leaflet-tile-pane, so --map-tile-tint never reached it, and a
+     near-white void showed as a lit grid on a near-black map. */
+  /* Lighter land, darker water (2026-12-11, Pradeep), light theme only:
+     the dark map keeps the values it already had. The ground is barely
+     tinted, so the violet reads as a cast over white rather than a colour
+     of its own, and the water is the one thing on the basemap with any
+     depth to it. */
+  /* Grey in light too, chroma 0 (2026-12-13). The dark map went neutral and
+     this one did not, so the same board showed slate-blue water in one theme
+     and grey in the other, and a reader switching themes saw the water change
+     meaning. Same lightnesses held: land 96.88, water 53.59, void 93.05, all
+     within 0.15 L* of the values they replace. */
+  --map-land:   #F6F6F6;
+  --map-water:  #808080;
+  --map-road:   rgba(0, 0, 0, 0.14);
+  /* Light's edge is neutral too, turned dark enough to sit on a near
+     white canvas: on a light map the structure line has to be darker than
+     its ground, not lighter. */
+  --map-edge:   rgba(0, 0, 0, 0.55);
+  --map-focus:  rgba(0, 0, 0, 0.36);
+}
+
+/* Map tone washes. These sit as a SECOND path over the solid land fill, so
+   they composite the way a 16 percent chip tint does rather than replacing
+   the land colour. They are lighter than the chip tints on purpose: a chip
+   is 20px and a district is a third of the screen, so the same alpha that
+   reads as a tint on a pill reads as a block of colour on a map. */
+[data-ds="v1"] {
+  --map-wash-moderate: rgba(229, 72, 77, 0.17);
+  --map-wash-mild:     rgba(232, 162, 61, 0.15);
+  --map-wash-normal:   rgba(34, 181, 115, 0.13);
+  --map-wash-unstated: rgba(227, 213, 192, 0.03);
+}
+
+[data-ds="v1"][data-theme="light"] {
+  --map-wash-moderate: rgba(229, 72, 77, 0.15);
+  --map-wash-mild:     rgba(232, 162, 61, 0.20);
+  --map-wash-normal:   rgba(34, 181, 115, 0.14);
+  --map-wash-unstated: rgba(15, 23, 42, 0.03);
+}
+
+/* ---------------------------------------------------------------------------
+   The sky, and a reading scale.                                   2026-12-08
+
+   Two corrections, both from Pradeep looking at the built thing beside Apple
+   Weather.
+
+   One: this board is LIGHT. A climate board is read in daylight, in an office,
+   at a glance, and the dark canvas made a humanitarian record look like a
+   trading terminal.
+
+   Two: the 12/13px scale is wrong here. That scale belongs to a data grid
+   where forty rows compete for one screen. This screen holds twenty lines
+   and someone reads them from across a desk, so the line you act on is set
+   at reading size and everything else steps down from it.
+   --------------------------------------------------------------------------- */
+
+[data-ds="v1"] {
+  /* Light sky, bottom to top. Calm rather than vivid: the subject is a
+     drought response, not a weekend forecast. */
+  --sky-top:   #9FC2E0;
+  --sky-mid:   #C6DCEC;
+  --sky-low:   #E9F1F7;
+  --sky-ink:   rgba(14, 32, 51, 0.10);
+
+  /* The reading scale. Fluid, because the same board sits on a phone and on
+     a desk monitor, and a fixed 13px is unreadable on one of those. */
+  --air-place: clamp(26px, 2.4vw, 34px);
+  --air-lead:  clamp(16px, 1.15vw, 18px);
+  --air-name:  clamp(14px, 1.0vw, 15px);
+  --air-meta:  13px;
+  /* The broadcast lede. A script is read ALOUD off a screen at arm's length,
+     so its opening lines sit one step above the body - but well below
+     --air-place, which is the page title and was what the script body was
+     wrongly set at. */
+  --air-read:  clamp(20px, 1.6vw, 23px);
+
+  --leading-place: 1.15;
+  --leading-lead:  1.42;
+}
+
+[data-ds="v1"][data-theme="dark"] {
+  --sky-top:   #121922;
+  --sky-mid:   #18212C;
+  --sky-low:   #1E2833;
+  --sky-ink:   rgba(227, 213, 192, 0.10);
+}
+
+/* ---------------------------------------------------------------------------
+   Icon colour.                                                    2026-12-08
+
+   The first cut tinted every glyph with the severity colour, so a drought sun
+   came out red and all eleven categories read as the same object in different
+   moods. Apple's weather set is the correction: a sun is yellow, a cloud is
+   white, a dark cloud is dark, a drop is blue. The icon is drawn in the
+   colour the THING is, and severity is carried somewhere else (the map wash,
+   and the dot beside the place name).
+   --------------------------------------------------------------------------- */
+
+[data-ds="v1"] {
+  --ic-sun:        #F5A623;
+  --ic-sun-core:   #FFC94A;
+  --ic-cloud:      #D8DEE6;
+  --ic-cloud-dark: #8995A6;
+  --ic-cloud-edge: #FFFFFF;
+  --ic-drop:       #3C9BE0;
+  --ic-moon:       #F2D98C;
+  --ic-leaf:       #4FA86B;
+  --ic-stem:       #8A6A42;
+  --ic-bowl:       #C8763C;
+  --ic-steam:      #D8DEE6;
+  --ic-heart:      #E0586B;
+  --ic-box:        #C87F4A;
+  --ic-box-band:   #9A5B30;
+  --ic-globe:      #4A8FC7;
+  --ic-wave:       #2F6FA8;
+  --ic-gap:        #94A0B0;
+  --ic-grass:      #C9A227;
+
+  /* Added 2026-12-08. A glyph has to say the CONDITION, not the weather: a
+     plain sun reads as a nice day, a steaming bowl reads as a hot meal. These
+     are the parts that carry the bad news - cracked ground under the sun, an
+     empty bowl, a wilted stem, a flatlining pulse. */
+  --ic-earth:       #B5844F;
+  --ic-earth-crack: #70492B;
+  --ic-wilt:        #93A05A;
+  --ic-wilt-dry:    #A9804A;
+  --ic-pulse:       #FFFFFF;
+  --ic-box-cross:   #F7EADA;
+
+  /* Severity marks. These replaced the words "Moderate", "Warning", "Mild",
+     "Noted". A presenter scanning thirteen rows reads a shape before they
+     read a word, and these are the shapes the world already agrees on.
+
+     Each tone differs by SHAPE as well as colour, never by colour alone:
+     octagon, triangle, circle. Colour alone fails for a colour-blind reader
+     and fails again on a sun-washed screen in Moroto, which is the room this
+     board is for. They hold the same values in both themes, because a danger
+     red that lightens in light mode stops being the danger red everyone
+     already knows. */
+  --sev-danger:    #D93B3B;
+  --sev-warn:      #E8A23D;
+  --sev-mild:      #EBC85A;
+  --sev-ok:        #22B573;
+  --sev-info:      #3C9BE0;
+  --sev-none:      #94A0B0;
+  --sev-mark:      #FFFFFF;
+  /* On the two yellow fills white cannot hold; the mark goes dark instead. */
+  --sev-mark-dark: #4A3306;
+  --ic-heat:        #E0562F;
+  --ic-drop-ink:    #FFFFFF;
+  --ic-slash:       #7F8B9A;
+
+  /* ---- Place-card scenes -------------------------------------------------
+     Apple Weather's card backgrounds, built as gradients. Every scene is deep
+     enough that white ink holds 4.5:1 over it in both themes, which is why
+     there is no pale scene: a card the reader has to squint at is a card that
+     does not get scanned. The hue is the condition and nothing else.
+
+     These are the ONE place a scene colour is written. A real video loop
+     named in SCENE_VIDEO plays over the gradient and replaces none of it. */
+  --scene-hard-a:    #C2622B;   /* moderate drought: hot, low sun */
+  --scene-hard-b:    #8A3A18;
+  --scene-soft-a:    #C08A3E;   /* mild drought: dry haze */
+  --scene-soft-b:    #8E5E24;
+  --scene-clear-a:   #3E7F8C;   /* normal: calm */
+  --scene-clear-b:   #255B6B;
+  --scene-none-a:    #6B7585;   /* no reading: flat slate, deliberately dull */
+  --scene-none-b:    #4A5361;
+  --scene-ink:       #FFFFFF;
+  --scene-ink-dim:   rgba(255, 255, 255, 0.78);
+  --scene-ink-faint: rgba(255, 255, 255, 0.60);
+  --scene-haze:      rgba(255, 255, 255, 0.16);
+
+  /* Scrim over a condition clip. A stock loop is graded for its own frame,
+     not for white type over it, so the card darkens top and bottom where the
+     name and the warn line sit. Without it a bright sky clip eats the label. */
+  --scene-scrim-top: rgba(0, 0, 0, 0.34);
+  --scene-scrim-mid: rgba(0, 0, 0, 0.10);
+  --scene-scrim-bot: rgba(0, 0, 0, 0.52);
+
+  /* The warning triangle: amber plate, dark marks cut through it. */
+  --warn-plate: #E8A23D;
+  --warn-ink:   #3A2708;
+
+  /* The one fill the map spends on a district: which one is selected. */
+  --map-pick: rgba(222, 132, 103, 0.20);
+
+  /* Glass ON THE MAP. These were one set for both themes while the basemap
+     was dark in both; the light theme that followed was therefore a dark
+     board with a light page behind it, which is to say no light theme at
+     all. The basemap follows the theme now (TILE_SET in board.js), so the
+     glass over it does too, and every value below has a light counterpart
+     in the [data-theme="light"] block.
+
+     Coloured, not neutral (2026-12-11). Grey glass over Esri's grey canvas
+     made the whole board one flat neutral: nothing on it had a colour of
+     its own, which is what reads as unfinished rather than dark. Citizen's
+     board is navy end to end, and that single decision is most of why it
+     looks finished. This board is violet end to end for the same reason:
+     same alphas, same ladder, the hue turned from 220 to 268. */
+  --map-glass:        rgba(9, 12, 15, 0.82);
+  --map-glass-stroke: rgba(227, 213, 192, 0.16);
+  --map-glass-hi:     rgba(227, 213, 192, 0.09);
+  --map-glass-up:     rgba(227, 213, 192, 0.16);
+
+  /* Status ink for things ON the glass. The --*-bright tokens are tuned for
+     the page surface rather than for glass over a basemap, so these are
+     their own pair, dark values here and light ones below. */
+  --map-tone-severe:  #FF8F8F;
+  --map-tone-mild:    #F3C173;
+  --map-tone-normal:  #6FD9A0;
+  --map-tone-info:    #93C2FF;
+
+  /* Esri ships a GREY canvas, so a hue-rotate alone does nothing to it:
+     grey has no hue to turn. sepia() gives the pixels a hue first, and the
+     rotate then carries it to violet.
+
+     ORDER MATTERS, and getting it wrong is how this went brown. sepia()
+     first and brightness after meant the brightness was crushing a colour
+     that already existed, and CSS hue-rotate is a linear matrix rather than
+     a true HSL turn, so at a large angle it loses most of the chroma and
+     lands on mud. Set the LEVEL first with grayscale + brightness, give the
+     result a hue with sepia, rotate it, then put the chroma back with a
+     saturate that comes AFTER the rotate. Every value below was read off
+     the rendered map, not calculated.
+
+     Dark purple in dark, very light cotton-candy purple in light
+     (2026-12-11, Pradeep). The two are the same hue at opposite ends of
+     the lightness range, not two colours: the board is one theme seen at
+     two levels. Brightness carries that; saturation only keeps the hue
+     from washing out at either end, because a near-white pixel and a
+     near-black pixel both lose chroma fast.
+
+     The drawer keeps its own saturated violet. There it is a light source
+     and nothing is read THROUGH it; here the pins, the labels and the
+     district names all are.
+
+     One figure here is load-bearing: brightness. At 0.3 it crushed land,
+     water and every border to within a few levels of black and the
+     districts stopped being visible as shapes at all. Citizen's map is not
+     near-black, only its chrome is, and the land has to sit clearly above
+     the water or there is nothing to read. */
+  --map-ink:          #FFFFFF;
+  --map-ink-dim:      rgba(255, 255, 255, 0.70);
+  --map-count:        rgba(255, 255, 255, 0.16);
+
+  /* The strip a flag's two letters sit on. Dark in both themes, because it
+     is over a flag rather than over the page. */
+  --scrim-code:       rgba(10, 13, 17, 0.72);
+}
+
+[data-ds="v1"][data-theme="light"] {
+  --ic-cloud:      #B8C3D0;
+  --ic-cloud-edge: #FFFFFF;
+  --ic-gap:        #7A8695;
+
+  /* The light board. The void behind the tile seams goes back to its light
+     value and the glass over it inverts: a light pane with dark ink, at the
+     same alphas.
+
+     The canvas is tinted here too (2026-12-11). It was `none`, which left
+     Esri's neutral grey as the one colourless object on a board that had
+     gone violet. Same sepia-then-rotate as dark, but brightness ABOVE 1:
+     on near-white pixels the rotate alone lands on a dirty mauve, and the
+     lift is what makes it read as cotton candy rather than as dust. */
+  --map-void:         #EBEBEB;
+
+  /* Denser than the dark pane's 0.82. Dark glass sits on a dark basemap and
+     the contrast survives the blur; light glass on Esri's Light Gray is two
+     near-whites, so at the same alpha the map showed through the text and
+     the whole popover read as washed out. */
+  --map-glass:        rgba(252, 253, 255, 0.94);
+  --map-glass-stroke: rgba(15, 23, 42, 0.14);
+  --map-glass-hi:     rgba(15, 23, 42, 0.05);
+  --map-glass-up:     rgba(15, 23, 42, 0.09);
+
+  --map-ink:          #0F172A;
+  --map-ink-dim:      rgba(15, 23, 42, 0.68);
+  --map-count:        rgba(15, 23, 42, 0.12);
+
+  /* Darker than the dark-theme pair: these now sit on a light pane, so they
+     are read against white rather than against navy. */
+  --map-tone-severe:  #B42318;
+  --map-tone-mild:    #8A5A00;
+  --map-tone-normal:  #15803D;
+  --map-tone-info:    #175CD3;
+}
+
+/* The published map, and the season strip ------------------------------
+   Both are aliases of tokens that already change with the theme, so they
+   are declared once. The pin is drawn in two strokes because the map it
+   sits on runs from dark red to white: one colour that reads on the
+   average of it reads on none of its parts. */
+[data-ds="v1"] {
+  --art-pin:       var(--base-white);
+  --art-pin-under: var(--scene-scrim-bot);
+  --art-pin-fill:  var(--overlay-hover);
+  --art-pin-wash:  transparent;
+
+  --season-growing: var(--scene-growing-mote);
+  --season-dry:     var(--scene-dry-mote);
+  --season-rain:    var(--scene-rain-mote);
+}

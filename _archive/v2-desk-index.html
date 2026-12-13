@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en" data-ds="v1" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XylemRadio Desk</title>
+<meta name="description" content="Broadcast notes for radio presenters in Karamoja, Uganda. Written to be read aloud.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<link rel="stylesheet" href="css/tokens.css?v=1">
+<link rel="stylesheet" href="css/components.css?v=1">
+<link rel="stylesheet" href="css/desk.css?v=1">
+<link rel="stylesheet" href="css/app.css?v=1">
+</head>
+<body data-view="desk">
+
+<!-- Every control on this page is written by js/components.js. The markup
+     here is containers only, so gate X8 can fail any hand-rolled button. -->
+
+<header class="masthead">
+  <div class="wordmark">
+    <strong>XylemRadio</strong>
+    <span id="place"></span>
+  </div>
+  <div class="grow"></div>
+  <span class="stamp" id="stamp"></span>
+  <div id="viewSwitch"></div>
+  <div id="themeSwitch"></div>
+</header>
+
+<section class="deskview" id="deskview" aria-label="The desk">
+  <div class="deskPage">
+
+    <section class="dsCard deskLede" aria-labelledby="ledeHead">
+      <p class="ledeKick">
+        <span id="ledeSev"></span>
+        <span class="ledeKickText" id="ledeKick"></span>
+        <span class="ledeWhen" id="ledeWhen"></span>
+      </p>
+      <h1 class="ledeHead" id="ledeHead"></h1>
+      <p class="ledeStand" id="ledeStand"></p>
+      <ul class="ledeStats" id="ledeStats"></ul>
+    </section>
+
+    <div class="deskGrid">
+
+      <section class="dsCard mapPanel" aria-label="Karamoja districts">
+        <div class="dsCardBody">
+          <p class="mapHead">Karamoja, nine districts</p>
+          <svg class="deskmap" id="deskmap" role="img"
+               aria-label="Karamoja, nine districts, filled by drought reading"></svg>
+          <ul class="mapLegend" id="mapLegend"></ul>
+          <p class="mapNote">
+            District boundaries from the SERVIR Global Risk Platform
+            (OCHA COD-AB admin-2). Fill is the reading given in the script.
+          </p>
+        </div>
+      </section>
+
+      <div class="stackCol">
+        <p class="stackhead" id="stackhead"></p>
+        <div id="stacklist"></div>
+        <p class="stackfoot" id="stackfoot"></p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<div class="shell">
+
+  <aside class="pane-nav" id="pane-nav" aria-label="Districts" data-open="false">
+    <div id="zonePickHost"></div>
+    <div class="navlist" id="nav"></div>
+  </aside>
+
+  <main class="pane-main">
+    <article class="reader">
+      <p class="eyebrow" id="eyebrow"></p>
+      <h2 class="zonetitle" id="zonetitle"></h2>
+      <p class="standfirst" id="standfirst"></p>
+
+      <div class="dsToolbar" id="toolrow"></div>
+      <p class="timing" id="timing"></p>
+
+      <div class="script" id="script"></div>
+      <div class="rundown" id="rundown"></div>
+
+      <section class="caveat dsCard">
+        <div class="dsCardBody">
+          <h3 id="caveatTitle"></h3>
+          <p id="caveatBody"></p>
+        </div>
+      </section>
+
+      <section class="actions">
+        <h2>What to tell them to do</h2>
+        <div id="actions"></div>
+      </section>
+    </article>
+  </main>
+
+  <aside class="pane-desk" aria-label="Reference">
+    <div class="deskgroup">
+      <h2>On the desk</h2>
+      <div id="facts"></div>
+    </div>
+
+    <div class="deskgroup">
+      <h2>Words you may be asked</h2>
+      <div id="glossary"></div>
+    </div>
+
+    <div class="deskfoot">
+      <p>Figures come from the project's own broadcast scripts, which cite
+         national and regional forecasters, food security analysts, and
+         satellite rainfall analysis.
+         <a id="srcLink" href="#" target="_blank" rel="noopener">Source platform</a>.
+         Every script still needs a human read before air.</p>
+    </div>
+  </aside>
+
+</div>
+
+<script src="js/components.js?v=1"></script>
+<script src="js/data.js?v=1"></script>
+<script src="js/geo.js?v=1"></script>
+<script src="js/desk.js?v=1"></script>
+<script src="js/app.js?v=1"></script>
+</body>
+</html>

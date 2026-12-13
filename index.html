@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en" data-ds="v1" data-theme="light">
+<head>
+<meta charset="utf-8">
+  <!-- The dev server (python -m http.server) revalidates with 304s, so the
+       browser keeps the old index.html and never sees a bumped ?v=. -->
+  <meta http-equiv="Cache-Control" content="no-store">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>XylemRadio</title>
+<meta name="description" content="What is standing in Karamoja, and where. For whoever decides what goes out.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<link rel="stylesheet" href="css/tokens.css?v=196">
+<link rel="stylesheet" href="css/components.css?v=196">
+<link rel="stylesheet" href="css/board.css?v=196">
+</head>
+<body>
+
+<!-- Containers only. Every control is written by js/components.js, so gate
+     X8 fails any hand-rolled one.
+
+     Layout is Apple Weather's: a rail of places on the left, each card
+     carrying its own condition, and one stage on the right showing whatever
+     the rail has selected. The rail is the navigation; the switch at the top
+     of the stage only chooses how that selection is shown. -->
+
+<main class="board">
+
+  <!-- Rail: search, filters, one card per place -->
+  <aside class="rail" aria-label="Places">
+    <div class="railHead">
+      <span class="topLockup">
+        <!-- Xylem's mark takes an empty alt because the name is in text right
+             beside it. National Geographic's is not written anywhere, so it
+             carries a real one. -->
+        <img class="topMarkLogo" src="img/xylem-mark.png" alt="" width="256" height="256">
+        <img class="topMarkNg" src="img/natgeo-frame.svg" alt="National Geographic" width="296" height="424">
+        <span class="topMark">XylemRadio</span>
+      </span>
+      <!-- Both controls sit together on the right. As loose children of a
+           space-between row, three items spread and the history icon landed
+           in the middle of the header, beside nothing. -->
+      <span class="railHeadActs">
+        <span id="histBtn"></span>
+        <span id="themeSwitch"></span>
+      </span>
+    </div>
+    <div class="railFind">
+      <div class="railSearch" id="railSearch"></div>
+      <span id="railFilterBtn"></span>
+    </div>
+    <div class="railFilters" id="railFilters" aria-label="Filter by category"
+         data-open="false" hidden></div>
+    <p class="railTally" id="railTally"></p>
+    <div class="railList" id="railList">
+      <div class="stageSummary" id="stageSummary"></div>
+      <ul class="alertList" id="alertList"></ul>
+      <div class="alertMore" id="alertMore"></div>
+      <p class="paneEmpty" id="paneEmpty" hidden></p>
+    </div>
+  </aside>
+
+  <!-- Stage: the selected place -->
+  <section class="stage" aria-label="Readings">
+
+    <div class="stageBody">
+      <div class="pane paneMap" id="paneMap" data-on="true">
+        <div class="mapLeaf" id="mapLeaf"></div>
+      </div>
+      <!-- Zoom, as a drag from bottom to top. The wheel alone asked for a
+           dozen gestures to cross three levels; this crosses the whole range
+           in one. -->
+      <div class="mapZoom" id="mapZoom"></div>
+      <!-- Citizen puts the place on the map, not in a header bar. One chip,
+           so the map keeps its full height. -->
+      <h1 class="mapChip" id="stagePlace"></h1>
+    </div>
+
+  </section>
+
+  <!-- Every reading opens here: its own page, and the push sheet over it.
+       One host for both, so only one of them can ever be on top. -->
+  <div class="sheetHost" id="sheetHost" data-on="false"></div>
+
+  <!-- What has already gone out, as a log. It is a drawer and not a second
+       tab because it is a record you consult, not a place you work. -->
+  <div class="histScrim" id="histScrim" hidden></div>
+  <aside class="hist" id="hist" aria-label="Broadcast history" hidden></aside>
+
+  <!-- District popover. Anchored to the rail card that opened it. -->
+  <div class="pop" id="pop" role="dialog" aria-modal="false" aria-labelledby="popPlace" hidden>
+    <div class="popCaret" aria-hidden="true"></div>
+    <div class="popHead">
+      <span class="popGlyph" id="popGlyph"></span>
+      <div class="popTitles">
+        <h2 class="popPlace" id="popPlace"></h2>
+        <p class="popTally" id="popTally"></p>
+      </div>
+      <span id="popClose"></span>
+    </div>
+    <div class="popBody">
+      <ul class="alertList" id="popList"></ul>
+    </div>
+  </div>
+
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js"></script>
+<script src="js/components.js?v=196"></script>
+<script src="js/ngakarimojong.js?v=196"></script>
+<script src="js/machine-ngk.js?v=196"></script>
+  <script src="js/data.js?v=196"></script>
+<script src="js/zones-ll.js?v=196"></script>
+<script src="js/geo.js?v=196"></script>
+<script src="js/board.js?v=196"></script>
+</body>
+</html>

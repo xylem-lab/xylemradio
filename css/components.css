@@ -1,0 +1,529 @@
+/* ===========================================================================
+   Shared components — the local equivalent of @/shared/components.
+
+   This is vanilla HTML, so there is no import graph to enforce adoption.
+   `js/components.js` is the only place that writes this markup, and gate X8
+   fails any feature file that hand-rolls a `<button>`, a chip class or a card
+   class instead of calling it.
+
+   Every contract here is Jeevy's, not invented:
+     Button   36 / 32 / 28, padding 16 / 12 / 8, radius-control
+     Chip     20 / 24 / 32, label 12px regular, borderless, radius-control
+     Badge    18 / 22 / 30, radius-full, tabular Inter
+     Card     radius-surface, --bg-elevated, 1px --border-card
+     Anything pressable under 44px carries the 44x44 ::after boundary.
+   =========================================================================== */
+
+/* ---------------------------------------------------------------- Button --
+   Three variants by what the action DOES, never by where it sits.
+   -------------------------------------------------------------------------- */
+
+[data-ds="v1"] .dsBtn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--label-gap);
+  width: fit-content;
+  box-sizing: border-box;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  font-family: var(--font-ui);
+  font-size: var(--text-md);
+  line-height: 1;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--dur-instant) var(--ease),
+              border-color var(--dur-instant) var(--ease),
+              color var(--dur-instant) var(--ease);
+}
+
+[data-ds="v1"] .dsBtn[data-size="lg"] { height: var(--h-lg); padding: 0 var(--pad-lg); }
+[data-ds="v1"] .dsBtn[data-size="md"] { height: var(--h-md); padding: 0 var(--pad-md); }
+[data-ds="v1"] .dsBtn[data-size="sm"] { height: var(--h-sm); padding: 0 var(--pad-sm); }
+
+/* The micro tier is below the glove-touch minimum, so the boundary is
+   mandatory, not optional. A gloved operator cannot land 28px reliably. */
+[data-ds="v1"] .dsBtn[data-size="sm"]::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--touch);
+  height: var(--touch);
+  transform: translate(-50%, -50%);
+}
+
+[data-ds="v1"] .dsBtn[data-variant="primary"] {
+  background: var(--primary);
+  color: var(--text-on-primary);
+}
+[data-ds="v1"] .dsBtn[data-variant="primary"]:hover  { background: var(--primary-hover); }
+[data-ds="v1"] .dsBtn[data-variant="primary"]:active { background: var(--primary-active); }
+
+/* Solid fill since 2026-10-15, reversing "no fill": transparent read as broken
+   wherever a secondary button sat over lines. Hover LAYERS over the fill. */
+[data-ds="v1"] .dsBtn[data-variant="secondary"] {
+  background: var(--bg-elevated);
+  border-color: var(--border);
+  color: var(--text-primary);
+}
+[data-ds="v1"] .dsBtn[data-variant="secondary"]:hover {
+  background: linear-gradient(var(--overlay-hover), var(--overlay-hover)), var(--bg-elevated);
+}
+[data-ds="v1"] .dsBtn[data-variant="secondary"]:active {
+  background: linear-gradient(var(--overlay-active), var(--overlay-active)), var(--bg-elevated);
+}
+
+[data-ds="v1"] .dsBtn[data-variant="ghost"] {
+  background: transparent;
+  color: var(--text-secondary);
+}
+[data-ds="v1"] .dsBtn[data-variant="ghost"]:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+/* Two text links, both boxless, both keeping their tier's height.
+   Neutral for an action inside the panel, accent for a jump out of it. */
+[data-ds="v1"] .dsBtn[data-variant="link"],
+[data-ds="v1"] .dsBtn[data-variant="link-accent"] {
+  background: transparent;
+  border-color: transparent;
+  padding: 0;
+}
+[data-ds="v1"] .dsBtn[data-variant="link"] { color: var(--text-secondary); }
+[data-ds="v1"] .dsBtn[data-variant="link"]:hover {
+  color: var(--text-primary);
+  text-decoration: underline;
+}
+/* Accent text is --link, never --primary-mark: 13px text needs 4.5:1. */
+[data-ds="v1"] .dsBtn[data-variant="link-accent"] { color: var(--link); }
+[data-ds="v1"] .dsBtn[data-variant="link-accent"]:hover { text-decoration: underline; }
+
+[data-ds="v1"] .dsBtn:disabled {
+  cursor: default;
+  opacity: 1;
+  background: transparent;
+  border-color: var(--border-subtle);
+  color: var(--text-muted);
+}
+
+[data-ds="v1"] .dsBtn:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Icon-only takes its tier's height as both dimensions. */
+[data-ds="v1"] .dsBtn[data-icon-only="true"] { padding: 0; }
+[data-ds="v1"] .dsBtn[data-icon-only="true"][data-size="lg"] { width: var(--h-lg); }
+[data-ds="v1"] .dsBtn[data-icon-only="true"][data-size="md"] { width: var(--h-md); }
+[data-ds="v1"] .dsBtn[data-icon-only="true"][data-size="sm"] { width: var(--h-sm); }
+
+/* ------------------------------------------------------------------ Chip --
+   Passive metadata. NOT on the button ladder: a chip reports a condition, a
+   button is a thing you press. Borderless, 12px regular, 4px corner.
+   -------------------------------------------------------------------------- */
+
+[data-ds="v1"] .dsChip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--label-gap);
+  box-sizing: border-box;
+  border: none;
+  border-radius: var(--radius-control);
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  line-height: 1;
+  font-weight: 400;
+  letter-spacing: var(--tracking-chip);
+  white-space: nowrap;
+}
+
+[data-ds="v1"] .dsChip[data-size="sm"] { height: var(--chip-sm); padding: 0 7px; }
+[data-ds="v1"] .dsChip[data-size="md"] { height: var(--chip-md); padding: 0 9px; }
+[data-ds="v1"] .dsChip[data-size="lg"] { height: var(--chip-lg); padding: 0 var(--space-3); }
+
+[data-ds="v1"] .dsChip[data-tone="moderate"] { background: var(--lvl-moderate-soft); color: var(--lvl-moderate-ink); }
+[data-ds="v1"] .dsChip[data-tone="mild"]     { background: var(--lvl-mild-soft);     color: var(--lvl-mild-ink); }
+[data-ds="v1"] .dsChip[data-tone="normal"]   { background: var(--lvl-normal-soft);   color: var(--lvl-normal-ink); }
+[data-ds="v1"] .dsChip[data-tone="unstated"] { background: var(--lvl-unstated-soft); color: var(--lvl-unstated-ink); }
+[data-ds="v1"] .dsChip[data-tone="neutral"]  { background: var(--neutral-soft-16);   color: var(--text-secondary); }
+[data-ds="v1"] .dsChip[data-tone="info"]     { background: var(--info-soft);         color: var(--info-bright); }
+/* A workflow state is not a severity, so it gets its own tone name rather
+   than borrowing "mild" or "normal" and making a chip that says what is
+   happening look like a chip that says how bad it is. */
+[data-ds="v1"] .dsChip[data-tone="warning"]  { background: var(--lvl-warning-soft);  color: var(--lvl-warning-ink); }
+[data-ds="v1"] .dsChip[data-tone="success"]  { background: var(--lvl-normal-soft);   color: var(--lvl-normal-ink); }
+
+/* A pressable STATUS chip keeps the compact geometry and earns its target
+   with the boundary instead. One of only two pressable things allowed below
+   28px. ds-chip: a 28px pill in a row of nine districts would read as a row
+   of buttons, which is the failure the chip tier exists to prevent. */
+[data-ds="v1"] .dsChip[data-pressable="true"] { cursor: pointer; }
+[data-ds="v1"] .dsChip[data-pressable="true"]::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--touch);
+  height: var(--touch);
+  transform: translate(-50%, -50%);
+}
+
+/* A count is a sibling of the label, never a nested badge. */
+[data-ds="v1"] .dsChip .dsChipCount {
+  font-variant-numeric: tabular-nums;
+  color: inherit;
+  opacity: 0.8;
+}
+
+/* ----------------------------------------------------------------- Badge --
+   Counts and people only. One rung tighter than a chip at every tier.
+   -------------------------------------------------------------------------- */
+
+[data-ds="v1"] .dsBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: var(--badge-sm);
+  height: var(--badge-sm);
+  padding: 0 var(--label-gap);
+  border-radius: var(--radius-full);
+  background: var(--neutral-soft-16);
+  color: var(--text-secondary);
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  line-height: 1;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------------ Card --
+   A surface. Takes the surface radius tier; rows and controls inside it do
+   not. No shadow: depth is the lightness ladder, not a drop shadow.
+   -------------------------------------------------------------------------- */
+
+[data-ds="v1"] .dsCard {
+  box-sizing: border-box;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-surface);
+}
+
+/* The inset rule: text never touches an edge. 8px above and below, 12px at
+   the sides, at minimum, for any row, cell or tinted area. */
+[data-ds="v1"] .dsCardBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+}
+
+/* A section header is a split row: heading left, action hard right. An action
+   placed below the content drifts further out of reach with every row. */
+[data-ds="v1"] .dsCardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--divider);
+}
+
+/* --------------------------------------------------------------- Markers --
+   The mark TRAILS its label, never leads it. A leading dot reads as a status
+   light and shifts the label off the column's left edge.
+   -------------------------------------------------------------------------- */
+
+[data-ds="v1"] .dsMark {
+  flex: 0 0 auto;
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-full);
+}
+[data-ds="v1"] .dsMark[data-kind="unread"] { background: var(--primary-mark); }
+[data-ds="v1"] .dsMark[data-kind="read"]   { background: var(--border-strong); }
+
+[data-ds="v1"] .dsPin {
+  flex: 0 0 auto;
+  display: block;
+  color: var(--text-muted);
+}
+
+/* A level marker: four segments, filled to the reading. Comparable down a
+   column in a way four differently-coloured pills are not. */
+[data-ds="v1"] .dsMeter {
+  display: inline-flex;
+  gap: 2px;
+  flex: 0 0 auto;
+}
+[data-ds="v1"] .dsMeter i {
+  display: block;
+  width: 5px;
+  height: 14px;
+  border-radius: 1px;
+  background: var(--border);
+}
+[data-ds="v1"] .dsMeter[data-tone="moderate"] i[data-on="true"] { background: var(--lvl-moderate); }
+[data-ds="v1"] .dsMeter[data-tone="mild"]     i[data-on="true"] { background: var(--lvl-mild); }
+[data-ds="v1"] .dsMeter[data-tone="normal"]   i[data-on="true"] { background: var(--lvl-normal); }
+[data-ds="v1"] .dsMeter[data-tone="unstated"] i[data-on="true"] { background: var(--lvl-unstated); }
+
+/* ------------------------------------------------------------- Stat tile --
+   A figure with its label and, mandatory here, its source. Every number on
+   this screen carries where it came from; a presenter has to answer for it.
+   -------------------------------------------------------------------------- */
+
+[data-ds="v1"] .dsStat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+[data-ds="v1"] .dsStatValue {
+  font-size: var(--text-lg);
+  line-height: var(--leading-lg);
+  font-weight: 600;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+[data-ds="v1"] .dsStatLabel {
+  font-size: var(--text-sm);
+  line-height: var(--leading-read-sm);
+  color: var(--text-secondary);
+}
+[data-ds="v1"] .dsStatCite {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--text-muted);
+}
+
+/* --------------------------------------------------------------- Toolbar --
+   A row of controls. Everything in it sits on one height tier so the
+   baseline does not ladder.
+   -------------------------------------------------------------------------- */
+
+[data-ds="v1"] .dsToolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* ------------------------------------------------------------- Segmented --
+   Switcher items are controls: 4px corner, one tier, no pill radius.
+   -------------------------------------------------------------------------- */
+
+[data-ds="v1"] .dsSeg {
+  display: inline-flex;
+  box-sizing: border-box;
+  /* On the ladder, like everything else you press. 2px of padding plus a 1px
+     border around 32px items made a 38px shell, which is not a tier - it just
+     sat a finger above the controls beside it. 36 is the lg tier and leaves
+     exactly 32 inside. */
+  height: 36px;
+  align-items: center;
+  padding: 1px;
+  gap: 2px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+}
+[data-ds="v1"] .dsSeg .dsBtn[aria-pressed="true"] {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+}
+
+/* --------------------------------------------------------------- Nav row --
+   Selected is the terracotta wash and link ink. No raised tile, no grey step,
+   no solid fill. It is a tint, so it never counts against the one-primary
+   limit for the viewport.
+   -------------------------------------------------------------------------- */
+
+[data-ds="v1"] .dsNavItem {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  /* xr-full-bleed: a nav row spans its rail */
+  width: 100%;
+  box-sizing: border-box;
+  /* inset rule: a two-line row gets the same inset as a one-line row */
+  padding: var(--space-2) var(--space-3);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-control);
+  text-align: left;
+  font-family: var(--font-ui);
+  cursor: pointer;
+  transition: background-color var(--dur-instant) var(--ease);
+}
+[data-ds="v1"] .dsNavItem:hover { background: var(--row-hover); }
+[data-ds="v1"] .dsNavItem:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+[data-ds="v1"] .dsNavItem[aria-current="true"] {
+  background: var(--nav-selected-bg);
+}
+[data-ds="v1"] .dsNavItem[aria-current="true"] .dsNavName { color: var(--nav-selected-ink); }
+
+[data-ds="v1"] .dsNavName {
+  font-size: var(--text-md);
+  line-height: var(--leading-read);
+  font-weight: 500;
+  color: var(--text-primary);
+}
+[data-ds="v1"] .dsNavMeta {
+  font-size: var(--text-sm);
+  line-height: var(--leading-read-sm);
+  color: var(--text-muted);
+}
+
+/* ---------------------------------------------------------- Definition --- */
+
+[data-ds="v1"] .dsDef {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-control);
+  transition: background-color var(--dur-instant) var(--ease);
+}
+[data-ds="v1"] .dsDef.active { background: var(--nav-selected-bg); }
+[data-ds="v1"] .dsDefTerm {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+[data-ds="v1"] .dsDefBody {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-read-sm);
+  color: var(--text-secondary);
+}
+
+/* --------------------------------------------------------------- Fact ---- */
+
+[data-ds="v1"] .dsFact {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--divider);
+}
+[data-ds="v1"] .dsFact:last-child { border-bottom: none; }
+[data-ds="v1"] .dsFactKey {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--text-muted);
+}
+[data-ds="v1"] .dsFactValue {
+  font-size: var(--text-md);
+  line-height: var(--leading-md);
+  font-weight: 600;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+[data-ds="v1"] .dsFactNote {
+  font-size: var(--text-sm);
+  line-height: var(--leading-read-sm);
+  color: var(--text-secondary);
+}
+
+/* ------------------------------------------------------------ Disclosure --
+   The trigger carries the whole header; the panel holds the detail and the
+   action. Siblings, never nested.
+   -------------------------------------------------------------------------- */
+
+/* The trigger is a button and carries the whole header. The action lives in
+   the panel below it, as a sibling. */
+[data-ds="v1"] .dsTrigger {
+  display: flex;
+  flex-direction: column;
+  gap: var(--label-gap);
+  /* xr-full-bleed: a disclosure trigger spans its panel */
+  width: 100%;
+  box-sizing: border-box;
+  /* the inset rule: 8px above and below, 12px at the sides, minimum */
+  padding: var(--space-3) var(--space-4);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-surface);
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  transition: background-color var(--dur-instant) var(--ease);
+}
+[data-ds="v1"] .dsTrigger:hover { background: var(--row-hover); }
+[data-ds="v1"] .dsTrigger:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+[data-ds="v1"] .dsPanel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border-top: 1px solid var(--divider);
+  animation: panelIn var(--dur-instant) var(--ease) both;
+}
+[data-ds="v1"] .dsPanel[hidden] { display: none; }
+[data-ds="v1"] .dsPanel { animation: none; }
+[data-ds="v1"] .dsTrigger { transition: none; }
+
+/* ---- Slider -------------------------------------------------------------
+   A continuous value you drag. The vertical form uses writing-mode rather
+   than a rotate(): a rotated range input keeps its arrow keys bound to the
+   screen's old axis, so Up would lower the value. */
+
+.xrSlider {
+  margin: 0;
+  background: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.xrSlider--v {
+  writing-mode: vertical-lr;
+  direction: rtl;
+  width: 28px;
+  height: 128px;
+  cursor: ns-resize;
+}
+
+.xrSlider::-webkit-slider-runnable-track {
+  width: 4px;
+  border-radius: var(--radius-control);
+  background: var(--border);
+}
+
+.xrSlider::-moz-range-track {
+  width: 4px;
+  border-radius: var(--radius-control);
+  background: var(--border);
+}
+
+/* 16px mark in a 28px column: the column is the grab target, so the mark
+   stays small enough to leave the track readable under it. */
+.xrSlider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-left: -6px;
+  border-radius: var(--radius-full);
+  background: var(--text-secondary);
+  border: 2px solid var(--bg-elevated);
+  cursor: grab;
+}
+
+.xrSlider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-full);
+  background: var(--text-secondary);
+  border: 2px solid var(--bg-elevated);
+  cursor: grab;
+}
+
+.xrSlider:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }

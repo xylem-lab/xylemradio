@@ -1,0 +1,3430 @@
+/* ===========================================================================
+   The board.
+
+   Apple Weather's layout: a rail of place cards on the left, one stage on the
+   right. Settled 2026-12-08.
+
+   Two things were DELETED here that day and should not come back:
+
+   1. The sky gradient behind the whole board. It was a blue wash mimicking
+      Apple Weather's sky, and it stood for nothing - Apple's sky encodes the
+      time of day and the condition, this one encoded the fact that I had
+      seen Apple's. A reader asked what it meant, which is the whole answer.
+
+   2. The forty rain drops that fell over the map whenever the month's
+      rainfall scene said "rain". They fell over districts whose own alerts
+      said the rains had failed, so the board animated the opposite of its
+      own reading.
+
+   What replaced both: the condition lives on the card it belongs to, where
+   it has a label beside it.
+   =========================================================================== */
+
+html, body {
+  /* app.css used to carry this and this page no longer loads it. Without it
+     every word falls back to the browser's serif, which is exactly what
+     happened on the first build. */
+  font-family: var(--font-ui);
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+.board {
+  display: flex;
+  min-height: 100dvh;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+/* ---- Rail ----------------------------------------------------------------
+   Fixed width, its own scroll. The card list is the navigation, so it never
+   scrolls away with the stage. */
+
+.rail {
+  flex: 0 0 auto;
+  width: 360px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  height: 100dvh;
+  padding: var(--space-4) var(--space-4) 0;
+  padding-top: calc(var(--space-4) + env(safe-area-inset-top, 0px));
+  padding-left: max(var(--space-4), env(safe-area-inset-left, 0px));
+  border-right: 1px solid var(--divider);
+  background: var(--bg-chrome-2);
+  box-sizing: border-box;
+}
+
+.railHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  height: 36px;
+  padding: 0 4px;
+  flex: 0 0 auto;
+}
+
+.topMark {
+  font-size: var(--air-name);
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  color: var(--text-primary);
+}
+
+.railSearch { flex: 0 0 auto; }
+
+/* ---- Search ------------------------------------------------------------- */
+
+.xrSearch {
+  position: relative;
+  display: flex;
+  align-items: center;
+  /* Every form control is 32px, border-box. Without border-box the two 1px
+     borders made it 34, which is off-tier. */
+  height: 32px;
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-field);
+  background: var(--bg-elevated);
+  overflow: hidden;
+}
+
+/* The field contract's 2px inset bottom underline on focus, not a ring. */
+.xrSearch::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 2px;
+  background: var(--primary-mark);
+  transform: scaleX(0);
+  transition: transform var(--dur-instant) var(--ease);
+}
+
+.xrSearch:focus-within::after { transform: scaleX(1); }
+
+.xrSearchGlyph {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  flex: 0 0 auto;
+  color: var(--text-muted);
+}
+
+.xrSearch .xrSearchInput {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  padding: 0 var(--space-3) 0 0;
+  border: 0;
+  background: none;
+  font-family: var(--font-ui);
+  /* 13px, the field tier. An input does not inherit font-size, and the
+     browser's own 16px default was winning before this selector. */
+  font-size: 13px;
+  color: var(--text-primary);
+  outline: none;
+}
+
+.xrSearchInput::placeholder { color: var(--text-muted); }
+.xrSearchInput::-webkit-search-cancel-button { filter: grayscale(1); }
+
+/* ---- Filters -------------------------------------------------------------
+   A picked chip drops its border and takes the selection tint plus an x. It
+   is never a solid primary fill: picking a filter is not a commit action. */
+
+.railFilters {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 4px;
+}
+
+/* A filter chip is a CONTROL, not a pill: the md button tier, 32px tall,
+   bordered, label 13px at 500 with the count at 400 behind it. It sits beside
+   search and reads as something to press. Status chips and tags share its 4px
+   corner but stay borderless and below the button tiers. */
+
+.railFilters .dsChip[data-size] {
+  height: 32px;
+  box-sizing: border-box;
+  padding: 0 var(--space-3);
+  gap: 6px;
+  border: none;
+  border-radius: var(--radius-control);
+  background: var(--neutral-soft-16);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  cursor: pointer;
+  user-select: none;
+  transition: background var(--dur-instant) var(--ease);
+}
+
+.railFilters .dsChip .dsChipCount {
+  font-weight: 400;
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+.railFilters .dsChip:hover { background: var(--bg-hover); }
+
+/* Picked: the selection tint and an x, no border. Never a solid primary
+   fill, which reads as a pressed button rather than a chosen view. */
+.railFilters .dsChip[aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--nav-selected-bg);
+  color: var(--nav-selected-ink);
+}
+
+.railFilters .dsChip[aria-pressed="true"] .dsChipCount { color: inherit; opacity: 0.7; }
+
+.dsChipX {
+  display: inline-grid;
+  place-items: center;
+  margin-left: 2px;
+  opacity: 0.8;
+}
+
+/* ---- The card list ------------------------------------------------------- */
+
+.railList {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  /* 4px at the sides leaves room for the 2px selection ring without taking
+     it out of the rail's own 16px inset. Top and bottom are real: the first
+     card must not meet the filters and the last must not meet the window. */
+  padding: var(--space-2) 4px var(--space-6);
+  /* Hold the scrollbar's column whether or not it is there. Without this,
+     opening the quiet districts added a scrollbar and every card above it
+     narrowed by 15px in the same frame, so the list you were reading
+     reflowed under the press. */
+  scrollbar-gutter: stable;
+}
+
+/* A flex column SHRINKS its children to fit before it agrees to scroll, so
+   every card lost height the moment the quiet districts opened and the
+   warning line inside it was cut off by the card's own overflow. The list
+   scrolls; the cards keep the height their content asks for. */
+.railList > *,
+.xrMoreInner > * { flex: 0 0 auto; }
+
+/* ---- Place card ----------------------------------------------------------
+   The shape Pradeep pointed at on 2026-12-08: the place and the figure on the
+   top line, the first warning named underneath with the rest counted
+   ("Beach Hazards Statement & 1 More"). Everything a reader needs to decide
+   whether to open it, without opening it. */
+
+.xrPlace {
+  position: relative;
+  display: block;
+  /* xr-full-bleed: the card IS the rail's row, not an action placed in one */
+  width: 100%;
+  min-height: 104px;
+  /* xr-reset: the padded element is .xrPlaceInk inside, because the scene
+     layer and its haze have to reach all four edges under the text */
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: var(--radius-glass);
+  background: none;
+  text-align: left;
+  font-family: var(--font-ui);
+  cursor: pointer;
+  overflow: hidden;
+  isolation: isolate;
+  animation: cardIn var(--dur-rise) var(--ease-spring) both;
+  animation-delay: var(--in-delay, 0ms);
+  transition: transform var(--dur-instant) var(--ease),
+              box-shadow var(--dur-instant) var(--ease);
+}
+
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(16px) scale(0.97); }
+  to   { opacity: 1; transform: none; }
+}
+
+.xrPlace:hover { transform: translateY(-1px); }
+
+/* The ring is INSET. An outer ring on a card inside an overflow-y container
+   is clipped on the sides and at the ends of the scroll, which is what put a
+   broken terracotta edge around the selected card. */
+.xrPlace:focus-visible,
+.xrPlace[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--primary-mark);
+}
+
+/* The scene. One layer, replaced wholesale when real footage arrives. */
+
+.xrPlaceScene {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  background: linear-gradient(145deg, var(--scene-a) 0%, var(--scene-b) 100%);
+}
+
+.xrPlaceVid {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity var(--dur-slow) var(--ease);
+}
+
+/* The gradient IS the poster. The clip only crosses over once it can play,
+   so a card never shows a black box or a half-decoded first frame. */
+.xrPlaceVid[data-ready="1"] { opacity: 1; }
+
+/* A clip is graded for its own frame, not for white type over it. The scrim
+   darkens the two bands the text actually sits in, so the name and the warn
+   line hold on a bright sky as well as on cracked earth. Only where a clip
+   is present: over the flat gradient it would just mute the colour. */
+.xrPlaceScene[data-vid="1"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    var(--scene-scrim-top) 0%,
+    var(--scene-scrim-mid) 42%,
+    var(--scene-scrim-bot) 100%
+  );
+  pointer-events: none;
+}
+
+/* Two slow bands drifting across. They are weather-ish, not weather: nothing
+   about them is read as data, and they carry no count, hue or direction. */
+
+.xrPlaceHaze,
+.xrPlaceHaze2 {
+  position: absolute;
+  left: -40%;
+  width: 180%;
+  height: 70%;
+  border-radius: 50%;
+  background: radial-gradient(60% 100% at 50% 50%, var(--scene-haze) 0%, transparent 72%);
+  pointer-events: none;
+}
+
+/* xr-loop: the clipped edge IS the effect here. These two are soft radial
+   washes with no edge of their own, drifting behind the text at 19s and 27s
+   so the card never reads as a still image. The gate exists to stop a
+   CONTENT layer dragging its visible border across a surface; this layer
+   has no border to drag, and the card's own overflow is what shapes it. */
+.xrPlaceHaze  { /* xr-loop */ top: -18%; animation: drift 19s ease-in-out infinite; }
+.xrPlaceHaze2 { /* xr-loop */ bottom: -26%; animation: drift 27s ease-in-out -8s infinite reverse; }
+
+@keyframes drift {
+  0%, 100% { transform: translateX(-6%) translateY(0); }
+  50%      { transform: translateX(6%) translateY(-4%); }
+}
+
+/* No "region" scene: the region takes the colour of what is standing in it,
+   like any other place. See sceneOf() in board.js. */
+.xrPlace[data-scene="drought-hard"]{ --scene-a: var(--scene-hard-a);   --scene-b: var(--scene-hard-b); }
+.xrPlace[data-scene="drought-soft"]{ --scene-a: var(--scene-soft-a);   --scene-b: var(--scene-soft-b); }
+.xrPlace[data-scene="clear"]       { --scene-a: var(--scene-clear-a);  --scene-b: var(--scene-clear-b); }
+.xrPlace[data-scene="noread"]      { --scene-a: var(--scene-none-a);   --scene-b: var(--scene-none-b); }
+
+/* The ink. Inset per the project rule: text never touches an edge. */
+
+.xrPlaceInk {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 104px;
+  /* 12/14, above the 8/12 floor. On a 104px card the floor leaves the warn
+     line's second row reading as if it touches the edge. */
+  padding: var(--space-3) 14px;
+  box-sizing: border-box;
+  color: var(--scene-ink);
+}
+
+.xrPlaceHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.xrPlaceNames {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.xrPlaceName {
+  font-size: var(--air-place-sm);
+  font-weight: 600;
+  letter-spacing: -0.018em;
+  line-height: 1.15;
+  color: var(--scene-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.xrPlaceWhen {
+  font-size: var(--air-meta);
+  color: var(--scene-ink-faint);
+}
+
+.xrPlaceFigure {
+  flex: 0 0 auto;
+  font-size: 34px;
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--scene-ink);
+}
+
+.xrPlaceFoot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.xrPlaceWarn {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  min-width: 0;
+  font-size: var(--air-meta);
+  line-height: var(--leading-read-sm);
+  font-weight: 500;
+  color: var(--scene-ink);
+}
+
+.xrPlaceQuiet { color: var(--scene-ink-dim); font-weight: 400; }
+
+.xrPlaceMore { font-style: normal; font-weight: 400; color: var(--scene-ink-dim); }
+
+.xrWarnGlyph {
+  flex: 0 0 auto;
+  margin-top: 1px;
+  color: var(--warn-plate);
+}
+
+.xrPlaceCats {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 5px;
+  border-radius: var(--radius-control);
+  background: rgba(0, 0, 0, 0.18); /* xr-color-literal: a shade under the scene, not a palette colour */
+}
+
+/* ---- Stage ---------------------------------------------------------------- */
+
+.stage {
+  position: relative;
+  /* Keeps the wash's negative z-index inside the stage. #pop is a sibling,
+     not a child, so its 1200 is untouched by this. */
+  isolation: isolate;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100dvh;
+  box-sizing: border-box;
+}
+
+/* The canvas wash. One flat tint, masked away down the column, so the head
+   of the page carries the condition and the reading sits on the plain
+   surface. See CANVAS WASH in tokens.css for why it is a colour and not a
+   gradient: a background-color cross-fades between states, a background-image
+   cannot, and the whole point is that changing place changes the room. */
+.stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--wash-quiet);
+  /* xr-color-literal: a mask ramp is an alpha curve, not a palette colour */
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,0.5) 42%, rgba(0,0,0,0) 78%);
+  /* xr-color-literal: a mask ramp is an alpha curve, not a palette colour */
+  mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,0.5) 42%, rgba(0,0,0,0) 78%);
+  transition: background-color var(--dur-settle) var(--ease);
+}
+
+.stage[data-wash="severe"]::before { background: var(--wash-severe); }
+.stage[data-wash="watch"]::before  { background: var(--wash-watch); }
+.stage[data-wash="calm"]::before   { background: var(--wash-calm); }
+.stage[data-wash="quiet"]::before  { background: var(--wash-quiet); }
+
+/* No exemption for the map. Its tiles paint over the wash by themselves, and
+   the head above them is the one strip of wash still showing - turning it off
+   there left the only visible part grey while the rest of the app kept its
+   colour. */
+
+@media (prefers-reduced-motion: reduce) {
+  .stage::before { transition: none; }
+}
+
+.stageHead {
+  flex: 0 0 auto;
+  display: flex;
+  /* Centred, not bottom-aligned. flex-end hung the switcher off the tally's
+     baseline, which left a block of empty air above it and made the controls
+     read as sitting on the floor of the header rather than belonging to the
+     title (Pradeep, 2026-12-09). */
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 808px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--space-6) var(--space-4);
+  padding-top: calc(var(--space-5) + env(safe-area-inset-top, 0px));
+  padding-right: max(var(--space-6), env(safe-area-inset-right, 0px));
+  border-bottom: 1px solid var(--divider);
+}
+
+.stageTitles {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.stagePlace {
+  margin: 0;
+  font-size: var(--air-place);
+  font-weight: 600;
+  letter-spacing: -0.026em;
+  line-height: var(--leading-place);
+  color: var(--text-primary);
+}
+
+.stageTally {
+  margin: 0;
+  font-size: var(--air-name);
+  color: var(--text-secondary);
+}
+
+.stageBody {
+  flex: 1 1 auto;
+  position: relative;
+  min-height: 0;
+}
+
+.pane {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-fluid) var(--ease);
+}
+
+.pane[data-on="true"] { opacity: 1; pointer-events: auto; }
+
+/* ONE gutter down the column. The head does not scroll and the pane does, so
+   the scrollbar made the pane's content box 15px narrower and every card
+   inside it sat 7px left of the title above. Three different left edges in
+   one column is what reads as "the spacing is off" without being nameable.
+   `stable both-edges` reserves the gutter on both sides, so the pane's centre
+   is the head's centre whether a scrollbar is showing or not - and where the
+   platform draws overlay scrollbars it reserves nothing and they already
+   agree. */
+.paneAlerts {
+  overflow-y: auto;
+  scrollbar-gutter: stable both-edges;
+  padding: var(--space-4) var(--space-6) var(--space-6);
+  padding-right: max(var(--space-6), env(safe-area-inset-right, 0px));
+}
+
+.alertList {
+  list-style: none;
+  margin: 0 auto;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: 760px;
+}
+
+/* The fold sits in the column, not across the pane. */
+.alertMore {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.alertMore:empty { display: none; }
+
+/* In the stage the fold opens onto full alert rows, which carry their own
+   gap; the rail's 8px column gap would double it. */
+.xrMore[data-where="stage"] .xrMoreInner { gap: 0; }
+
+.paneEmpty {
+  margin: var(--space-4) 0 0;
+  font-size: var(--air-name);
+  color: var(--text-muted);
+}
+
+/* ---- District popover -----------------------------------------------------
+   Apple's detail popup, the one with the caret pointing back at the thing you
+   pressed. A district opens here rather than replacing the stage, because
+   replacing the stage meant the rail re-rendered and every card re-animated:
+   the list you had just read restacked itself under your cursor.
+
+   The centre keeps showing the region. Closing the popover is therefore a
+   return to somewhere, not a dismissal into nothing. */
+
+.pop {
+  position: fixed;
+  /* Above every Leaflet pane. Leaflet stacks its own layers up to 800
+     (markers 600, popups 700, controls 800), so the 40 that cleared the
+     alerts column left this painting underneath the map. */
+  z-index: 1200;
+  width: min(420px, calc(100vw - 32px));
+  /* placePop() overrides this against the map pane's own height; this is the
+     value before the first measure and the fallback with no script. */
+  max-height: min(620px, calc(100dvh - 32px));
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--map-glass-stroke);
+  border-radius: var(--radius-glass);
+  background: var(--map-glass);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  color: var(--map-ink);
+  animation: popIn var(--dur-pop) var(--ease-spring) both;
+}
+
+/* [hidden] in the base reset is attribute-specificity, same weight as .pop,
+   so .pop's own display:flex wins by order. Say it again, scoped. */
+.pop[hidden] { display: none; }
+
+@keyframes popIn {
+  from { opacity: 0; transform: scale(0.96); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* The caret points back at the card that opened it. */
+.popCaret {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  transform: rotate(45deg);
+  background: var(--map-glass);
+}
+
+/* The caret sits on whichever edge faces the pin, so the popup always points
+   back at the thing it is about. placePop() sets data-side. */
+.pop[data-side="right"] .popCaret {
+  left: -7px;
+  border-left: 1px solid var(--map-glass-stroke);
+  border-bottom: 1px solid var(--map-glass-stroke);
+}
+
+.pop[data-side="left"] .popCaret {
+  right: -7px;
+  border-right: 1px solid var(--map-glass-stroke);
+  border-top: 1px solid var(--map-glass-stroke);
+}
+
+/* A district with nothing standing still gets an answer, not an empty box. */
+.popNone {
+  padding: var(--space-3);
+  color: var(--map-ink-dim);
+  font-size: var(--text-sm);
+  line-height: var(--leading-read-sm);
+}
+
+.popHead {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--map-glass-stroke);
+}
+
+.popTitles { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+
+.popPlace {
+  margin: 0;
+  font-size: var(--air-lead);
+  font-weight: 600;
+  letter-spacing: -0.016em;
+  color: var(--map-ink);
+}
+
+.popTally {
+  margin: 0;
+  font-size: var(--air-meta);
+  color: var(--map-ink-dim);
+}
+
+.popBody {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  /* Wheeling past the end of this list must not chain out to the page or the
+     map underneath it. */
+  overscroll-behavior: contain;
+  /* The panel is dark in both themes, so its scrollbar must be too. In light
+     mode the browser was drawing a white track down the glass. */
+  color-scheme: dark;
+  padding: var(--space-3) var(--space-4) var(--space-4);
+}
+
+.popBody .alertList { max-width: none; gap: 6px; }
+
+/* The rows inside sit on the glass, not on their own card. A white card
+   inside a dark glass panel is two surfaces where there is one object. */
+.popBody .xrAlert {
+  padding: var(--space-3);
+  gap: var(--space-3);
+  border: 1px solid var(--map-glass-stroke);
+  background: var(--map-glass-hi);
+  color: var(--map-ink);
+}
+
+.popBody .xrAlertPlace { color: var(--map-ink-dim); }
+.popBody .xrAlertTime,
+.popBody .xrAlertLine { color: var(--map-ink); }
+/* Hover LIFTS. The resting row is a 14% white wash over the glass and this
+   was var(--map-glass), the dark fill, so hovering a row made it darker than
+   the ones around it and read as pressed rather than pointed at. On a dark
+   surface every hover goes up the lightness ladder, never down. */
+.popBody .xrAlert:hover { background: var(--map-glass-up); }
+
+@media (max-width: 900px) {
+  /* No rail to anchor to, so it becomes a sheet. */
+  .pop {
+    left: 16px !important;
+    right: 16px;
+    top: auto !important;
+    bottom: 16px;
+    width: auto;
+    max-height: 70dvh;
+  }
+  .popCaret { display: none; }
+}
+
+/* ---- Severe-conditions summary -------------------------------------------
+   Apple's Severe Weather card. It is pressable, so it is on the control
+   ladder by area rather than height: a card, not a button tier. */
+
+.stageSummary:empty { display: none; }
+
+.xrSummary {
+  display: block;
+  /* xr-full-bleed: a banner spanning the column, not a button in a row */
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto var(--space-4);
+  padding: var(--space-4);
+  /* xr-status: the inline-banner archetype. The shell stays --bg-elevated
+     and the hue lives on the border and the glyph, so this amber IS the
+     condition being reported, not a colour chosen for a control. */
+  border: 1px solid var(--warning-border);
+  border-radius: var(--radius-glass);
+  /* The shell takes the surface token, not a status tint. The hue lives on
+     the border and the mark; a filled amber panel spends the loudest colour
+     in the system on furniture. */
+  background: var(--bg-elevated);
+  text-align: left;
+  font-family: var(--font-ui);
+  cursor: pointer;
+  animation: rowIn var(--dur-rise) var(--ease-spring) both;
+}
+
+.xrSummary:hover { background: var(--bg-hover); }
+
+.xrSummaryHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.xrSummaryMark { display: grid; place-items: center; flex: 0 0 auto; }
+
+.xrSummaryTitles { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+
+.xrSummaryTitle {
+  font-size: var(--air-lead);
+  font-weight: 600;
+  letter-spacing: -0.014em;
+  color: var(--text-primary);
+}
+
+.xrSummaryIssuer {
+  font-size: var(--air-meta);
+  color: var(--text-secondary);
+}
+
+.xrSummaryRule {
+  display: block;
+  height: 1px;
+  margin: var(--space-3) 0;
+  background: var(--divider);
+}
+
+.xrSummaryBody {
+  display: block;
+  font-size: var(--air-name);
+  line-height: var(--leading-read);
+  color: var(--text-primary);
+}
+
+.xrSummaryLink {
+  display: block;
+  margin-top: var(--space-3);
+  font-size: var(--air-name);
+  font-weight: 500;
+  color: var(--link);
+}
+
+/* ---- Expanded alert detail ------------------------------------------------
+   Closed, a row is a title and a chevron. Open, it is the structured read:
+   what, where, when, how severe, how recorded, who issued it. */
+
+.xrAlertHead {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+  /* xr-full-bleed: the toggle IS the row */
+  width: 100%;
+  /* xr-reset: .xrAlert, the row around it, carries the inset */
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  font-family: var(--font-ui);
+  cursor: pointer;
+}
+
+
+/* The 44x44 glove boundary on the micro-tier chevron. */
+
+
+/* ---- Map ------------------------------------------------------------------ */
+
+.mapLeaf {
+  position: absolute;
+  inset: 0;
+  background: var(--map-void);
+}
+
+/* Leaflet paints its own chrome. These pull it onto the page's tokens so a
+   theme switch does not leave a white strip behind. */
+.mapLeaf .leaflet-container {
+  background: var(--map-void);
+  font-family: var(--font-ui);
+}
+
+.mapLeaf .leaflet-control-attribution {
+  background: var(--glass-fill);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  color: var(--text-muted);
+  font-size: var(--air-meta);
+  padding: 2px 8px;
+  border-radius: var(--radius-control) 0 0 0;
+}
+
+.mapLeaf .leaflet-control-attribution a { color: var(--text-secondary); }
+
+/* Leaflet sizes a divIcon host; the pin inside it does its own centring. */
+.xrPinHost {
+  width: auto !important;
+  height: auto !important;
+  background: none;
+  border: 0;
+}
+
+/* ---- Pins ----------------------------------------------------------------
+   36px, on the control ladder. The pin carries the condition glyph and the
+   count; the district shape under it carries nothing but selection. */
+
+.xrPin {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  /* --dx / --dy are the pin's place in its district's spread, set per pin
+     in mapPinGroup. They are MARGINS, not part of the transform: .xrPin
+     runs the pinIn keyframes with fill-mode both, and that animation's own
+     transform replaces whatever this rule puts there, so an offset written
+     as a transform was dropped and all three of a district's pins landed on
+     the same point. Margins place it, transform animates it. */
+  transform: translate(-50%, -50%);
+  display: inline-grid;
+  place-items: center;
+
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  /* The shorthand first, then the two sides that carry the spread. Written
+     above it they were silently reset: `margin: 0` is a shorthand and it
+     wins by order, not by specificity. */
+  margin: 0;
+  margin-left: var(--dx, 0px);
+  margin-top: var(--dy, 0px);
+  border: 2px solid var(--map-glass-stroke);
+  /* xr-pill: circular map pin matching Citizen incident markers */
+  border-radius: var(--radius-full);
+  background: var(--map-glass);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  color: var(--map-ink);
+  font-family: var(--font-ui);
+  cursor: pointer;
+  animation: pinIn var(--dur-pop) var(--ease-spring) both;
+  animation-delay: var(--in-delay, 0ms);
+  transition: box-shadow var(--dur-instant) var(--ease),
+              border-color var(--dur-instant) var(--ease),
+              transform var(--dur-instant) var(--ease);
+}
+
+.xrPin[data-tone="moderate"] { border-color: var(--lvl-moderate); }
+.xrPin[data-tone="warning"]  { border-color: var(--lvl-warning); }
+.xrPin[data-tone="mild"]     { border-color: var(--lvl-mild); }
+.xrPin[data-tone="normal"]   { border-color: var(--lvl-normal); }
+.xrPin[data-tone="info"]     { border-color: var(--lvl-info); }
+.xrPin[data-tone="unstated"] { border-color: var(--lvl-unstated); }
+
+/* ---- The radar on a new reading ----------------------------------------
+   2026-12-11, Pradeep, from Citizen's own hero: rings leaving the pin.
+
+   Three of them, staggered, so the ground reads as being swept rather than
+   as one halo breathing. It replaces a scale() pulse that had to waive X18
+   with an `xr-loop` marker: this animates outline-offset and opacity, so
+   the loop distorts no geometry and needs no waiver. An outline follows
+   border-radius, which is what makes a round ring out of a round box.
+
+   The pin itself never moves. A pin that grows and shrinks is a pin you
+   cannot aim at, and these sit at a 22px pitch on a shared centroid. */
+
+.xrPinRadar,
+.xrPinRadar::before,
+.xrPinRadar::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  border-radius: var(--radius-full);
+  outline: 2px solid var(--radar-ink, var(--lvl-unstated));
+  outline-offset: 0;
+  opacity: 0;
+  pointer-events: none;
+  animation: pinRadar 2.8s var(--ease) infinite;
+}
+
+.xrPinRadar::before { animation-delay: 0.9s; }
+.xrPinRadar::after  { animation-delay: 1.8s; }
+
+/* The ring is the reading's own severity, so a new severe pin and a new
+   quiet one do not sweep the map in the same colour. */
+.xrPin[data-tone="moderate"] { --radar-ink: var(--lvl-moderate); }
+.xrPin[data-tone="warning"]  { --radar-ink: var(--lvl-warning); }
+.xrPin[data-tone="mild"]     { --radar-ink: var(--lvl-mild); }
+.xrPin[data-tone="normal"]   { --radar-ink: var(--lvl-normal); }
+.xrPin[data-tone="info"]     { --radar-ink: var(--lvl-info); }
+
+@keyframes pinRadar {
+  0%   { outline-offset: 0;    opacity: 0.55; }
+  60%  {                       opacity: 0.16; }
+  100% { outline-offset: 20px; opacity: 0; }
+}
+
+/* A loop that never stops is a loop somebody has to sit next to all day. */
+@media (prefers-reduced-motion: reduce) {
+  .xrPinRadar,
+  .xrPinRadar::before,
+  .xrPinRadar::after { animation: none; opacity: 0.3; }
+}
+
+/* The 44x44 glove boundary. A mis-tap here moves the whole screen. */
+.xrPin::after {
+  content: "";
+  position: absolute;
+  left: 50%; top: 50%;
+  width: var(--touch);
+  height: var(--touch);
+  transform: translate(-50%, -50%);
+}
+
+.xrPin:hover,
+.xrPin:focus-visible {
+  box-shadow: 0 0 0 4px var(--map-glass-hi);
+}
+
+.xrPin[aria-pressed="true"] {
+  border-color: var(--primary-mark);
+  box-shadow: 0 0 0 3px var(--primary-mark);
+}
+
+.xrPinName {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  /* --name-y clears the lowest pin in the spread, so the label sits under
+     the whole group rather than under whichever pin it used to live in. */
+  transform: translate(-50%, var(--name-y, 22px));
+  padding: 1px 6px;
+  border-radius: var(--radius-control);
+  background: var(--map-glass);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  color: var(--map-ink);
+  pointer-events: none;
+}
+
+.xrPinCount {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  display: inline-grid;
+  place-items: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border: 1px solid var(--map-glass-stroke);
+  border-radius: var(--radius-full);
+  background: var(--map-glass);
+  font-size: var(--air-meta);
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--map-ink);
+}
+
+@keyframes pinIn {
+  0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.4); }
+  100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+/* ---- The alert ----------------------------------------------------------
+   Reading order: the glyph and the place, then the line you would read out,
+   then where it came from. The line is the biggest text in the card, because
+   it is the only part of it anyone acts on. */
+
+.xrAlert {
+  position: relative;
+  display: block;
+  /* The whole card opens the reading (2026-12-13), so the whole card says
+     so. A pointer over only the headline, on a surface that is pressable
+     end to end, is the version of this that teaches people the rest of
+     the card is dead. The controls inside it reset their own cursor. */
+  cursor: pointer;
+  padding: var(--space-4);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-glass);
+  background: var(--bg-elevated);
+  animation: rowIn var(--dur-rise) var(--ease-spring) both;
+  animation-delay: var(--in-delay, 0ms);
+}
+
+@keyframes rowIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.985); }
+  to   { opacity: 1; transform: none; }
+}
+
+.xrAlertBody {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.xrAlertTop {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+
+  /* No wrap needed any more. The chips moved to the foot, so the only
+     thing sharing this line is the date, which is narrow and never
+     shrinks. The headline takes the rest and wraps inside itself, the
+     same way on every row. */
+  flex-wrap: nowrap;
+}
+
+.xrAlertLine {
+  font-size: var(--air-lead);
+  font-weight: 600;
+  line-height: var(--leading-lead);
+  letter-spacing: -0.012em;
+  color: var(--text-primary);
+
+  /* flex: 1 is what stops the one-word-per-line break. The default
+     flex: 0 1 auto lets this shrink, and min-width: 0 (below, needed so a
+     long unbroken string cannot push the row wider) lifts the floor that
+     would normally stop it at min-content. In the rail there is room and
+     nothing shows; in the narrower popover the chip and the date take
+     their width first and the headline is squeezed to its longest word,
+     measured at 27px inside a 207px row. Growing instead of shrinking
+     gives it the leftover space and leaves the meta its own. */
+  /* The basis, not the width: it is the narrowest headline worth putting
+     beside the marks. Below it the row wraps instead of squeezing.
+     20ch, not 12: at 12 a row with short marks ("Noted July 2026") kept
+     them inline and took a 140px column while the rows above it ran the
+     full 274, so one list read at two different measures. 20ch is wide
+     enough that any row carrying marks wraps them, and the column is
+     even. */
+  flex: 1 1 20ch;
+  min-width: 0;
+}
+
+/* The meta does not shrink; it wraps. Shrinking it would claw the width
+   back out of the chips and the date instead. */
+.xrAlertTop > :not(.xrAlertLine) { flex: 0 0 auto; }
+
+.xrAlertLive {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 7px;
+  border-radius: var(--radius-control);
+  background: var(--base-live);
+  color: var(--base-white);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.xrAlertTime {
+  flex: 0 0 auto;
+  font-size: var(--air-meta);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.xrAlertPlace {
+  font-size: var(--air-meta);
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+/* The attributed sentence. Clamped to 2 lines when collapsed to match the
+   4-line Action-Place-Context grammar; expanded when opened. */
+.xrAlertSay {
+  margin-top: 2px;
+  font-size: var(--air-name);
+  line-height: var(--leading-read-sm);
+  color: var(--text-secondary);
+}
+
+
+/* Dot-separated facts, no labels. Where a label would be ("Issued by:")
+   the fact itself already says it. */
+.xrAlertMeta {
+  margin-top: 4px;
+  font-size: var(--air-meta);
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+.popBody .xrAlertSay { color: var(--map-ink-dim); }
+.popBody .xrAlertMeta { color: var(--map-ink-dim); opacity: 0.72; }
+
+.xrAlertSrc {
+  margin-top: 2px;
+  font-size: var(--air-meta);
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+/* ---- Glyph motion -------------------------------------------------------
+   Small, slow and looping. A glyph that moves says the board is live; one
+   that moves fast says something is wrong, which the record is not saying. */
+
+.catGlyph [data-d="0"] { animation: dropTick 1.6s var(--ease) infinite; }
+.catGlyph [data-d="1"] { animation: dropTick 1.6s var(--ease) 0.25s infinite; }
+.catGlyph [data-d="2"] { animation: dropTick 1.6s var(--ease) 0.5s infinite; }
+
+@keyframes dropTick {
+  0%, 100% { opacity: 0.25; transform: translateY(-1.5px); }
+  45%      { opacity: 1;    transform: translateY(1.5px); }
+}
+
+.catGlyph [data-d="ray"] {
+  transform-origin: 8px 8px;
+  animation: raySpin 18s linear infinite;
+}
+
+@keyframes raySpin { to { transform: rotate(360deg); } }
+
+.catGlyph [data-d="leaf-l"] { transform-origin: 8px 7px; animation: sway 4.2s ease-in-out infinite; }
+.catGlyph [data-d="leaf-r"] { transform-origin: 8px 7px; animation: sway 4.2s ease-in-out 0.6s infinite reverse; }
+
+@keyframes sway {
+  0%, 100% { transform: rotate(-3deg); }
+  50%      { transform: rotate(3deg); }
+}
+
+.catGlyph [data-d="steam"] { animation: steamUp 3s ease-in-out infinite; }
+
+@keyframes steamUp {
+  0%, 100% { opacity: 0.35; transform: translateY(0.6px); }
+  50%      { opacity: 1;    transform: translateY(-0.8px); }
+}
+
+.catGlyph [data-d="beat"] { transform-origin: 8px 8px; animation: beat 2.6s ease-in-out infinite; }
+
+@keyframes beat {
+  0%, 100% { transform: scale(1); }
+  12%      { transform: scale(1.08); }
+  24%      { transform: scale(1); }
+  36%      { transform: scale(1.04); }
+}
+
+.catGlyph [data-d="wave"] { animation: waveSlide 5s ease-in-out infinite; }
+
+@keyframes waveSlide {
+  0%, 100% { transform: translateX(-0.8px); }
+  50%      { transform: translateX(0.8px); }
+}
+
+/* ---- Narrow: the rail becomes the whole screen ---------------------------
+   Under 900px there is no room for a rail and a stage side by side, so the
+   rail goes full width and the stage slides over it when a card is picked.
+   Dropping the rail to a horizontal strip was tried and reverted: a card
+   whose whole job is to carry a condition cannot do it at 120px wide. */
+
+@media (max-width: 900px) {
+  .board { flex-direction: column; }
+
+  .rail {
+    width: 100%;
+    height: auto;
+    max-height: 46dvh;
+    border-right: 0;
+    border-bottom: 1px solid var(--divider);
+  }
+
+  .stage { height: auto; flex: 1 1 auto; min-height: 54dvh; }
+
+  /* The header STACKS on a phone. A 213px switcher in a 375px row left the
+     title 114px to live in, so "Across Karamoja" broke over two lines and
+     the tally over three, and the header alone took 144px of an 812px
+     screen. Title first, controls under it, each on its own full width. */
+  .stageHead {
+    /* xr-stacked-head: a phone has no room for a title and a 3-way switcher
+       on one line, and the row rule assumes it does */
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-4) var(--space-3);
+    padding-top: var(--space-4);
+  }
+
+  .stageHead > :last-child { display: flex; }
+  .stageHead .dsSeg { width: 100%; }
+  .stageHead .dsSeg .dsBtn { flex: 1 1 0; }
+
+  /* One row that scrolls, not three rows that stack. Eight wrapped chips
+     took 108px off the top of the rail, which is most of a card. */
+  .railFilters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+
+  .railFilters::-webkit-scrollbar { display: none; }
+  .railFilters .dsChip[data-size] { flex: 0 0 auto; }
+
+  .paneAlerts { padding: var(--space-3) var(--space-4) var(--space-6); }
+
+  .stageBody { position: relative; min-height: 40dvh; }
+}
+
+@media (max-width: 420px) {
+  .xrPlaceFigure { font-size: 28px; }
+  .xrPlaceCats { display: none; }
+}
+
+/* ---- Motion off ----------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .catGlyph * { animation: none !important; }
+  .xrPin, .xrAlert, .xrPlace { animation: none; }
+  .xrPlaceHaze, .xrPlaceHaze2 { animation: none; }
+  .xrPlaceVid { display: none; }
+  .pane { transition: none; }
+}
+
+/* ---- The quiet districts -------------------------------------------------
+   Ten cards in ten colours is a palette, not a priority. The rail opens on
+   what needs a broadcast; everything with nothing severe standing sits
+   behind one line, which is still a count the reader can see and still one
+   press away. The grid 0fr/1fr animation needs exactly ONE child, which is
+   what .xrMoreInner is for. */
+
+.xrMore {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  /* The quiet districts are the TAIL of the list, not the next item in it.
+     A rule and a full step of air say that; 8px of list gap said they were
+     one more card. */
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--divider);
+}
+
+/* Bordered and filled, this read as a button sitting under the cards. It is
+   not a button you press to DO something, it is the end of a list telling
+   you how much of the list is folded away: ghost, no box, the label in
+   muted text and the chevron hard right. Ferrum's own "show more" row. */
+.xrMoreBtn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  /* xr-full-bleed: a disclosure row spans its list, like the cards above it */
+  width: 100%;
+  height: 32px;
+  box-sizing: border-box;
+  /* the inset rule: 12px at the sides of anything carrying text or a tint */
+  padding: 0 var(--space-3);
+  margin: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: var(--air-name);
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--dur-instant) var(--ease),
+              color var(--dur-instant) var(--ease);
+}
+
+/* 32px row, 44px reach. The rail is the one thing a presenter scrolls on a
+   phone, so the line that opens the rest must not need a precise tap. */
+.xrMoreBtn { position: relative; }
+
+.xrMoreBtn::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: 50%;
+  height: var(--touch);
+  min-width: var(--touch);
+  transform: translateY(-50%);
+}
+
+.xrMoreBtn:hover { background: var(--row-hover); color: var(--text-primary); }
+
+.xrMoreChev {
+  display: inline-grid;
+  place-items: center;
+  transition: transform var(--dur-base) var(--ease);
+}
+
+.xrMore[data-open="true"] .xrMoreChev { transform: rotate(180deg); }
+
+.xrMoreBody {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--dur-base) var(--ease);
+}
+
+.xrMore[data-open="true"] .xrMoreBody { grid-template-rows: 1fr; }
+
+.xrMoreInner {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.railNone {
+  margin: 0;
+  padding: var(--space-3);
+  color: var(--text-muted);
+  font-size: var(--air-name);
+}
+
+/* ---- The broadcast -------------------------------------------------------
+   Set as something read ALOUD, not scanned. Wider measure, wider leading,
+   one idea per paragraph, and nothing inside a paragraph that the eye has to
+   decode. A presenter is looking at this while talking, which is the one
+   reading situation where a dense table is useless. */
+
+
+/* Says what KIND of thing this is, which is what the pane never said. */
+
+
+/* The one line that says what to DO with the draft. It sits above the
+   script rather than beside the button, because the reader meets it before
+   they meet the words, which is the order the question arrives in. */
+
+
+.waCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-surface);
+  background: var(--bg-elevated);
+}
+
+.waCardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.waCardLabel {
+  font-size: var(--air-meta);
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.waLines {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.waLines p { margin: 0; }
+
+.waAction {
+  font-size: var(--air-lead);
+  font-weight: 600;
+  line-height: var(--leading-lead);
+  color: var(--text-primary);
+}
+
+.waPlace {
+  font-size: var(--air-meta);
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.waContext {
+  font-size: var(--air-name);
+  line-height: var(--leading-read);
+  color: var(--text-primary);
+}
+
+.waMore {
+  font-size: var(--air-meta);
+  color: var(--link);
+  word-break: break-all;
+}
+
+.waNote {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-control);
+  background: var(--warning-soft);
+  font-size: var(--air-meta);
+  color: var(--warning-bright);
+}
+
+.waGap {
+  margin: 0;
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--divider);
+  font-size: var(--air-meta);
+  color: var(--text-muted);
+}
+
+.waInput {
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-field);
+  background: var(--bg-surface);
+  font-family: var(--font-ui);
+  font-size: var(--air-name);
+  line-height: var(--leading-read);
+  color: var(--text-primary);
+  resize: vertical;
+}
+
+
+.xrMore[data-open="true"] .xrMoreInner { padding-top: var(--space-2); }
+
+
+.termCard {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-surface);
+  background: var(--bg-elevated);
+}
+
+.termWord {
+  font-size: var(--air-name);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.termSays {
+  margin: 0;
+  font-size: var(--air-name);
+  line-height: var(--leading-read-sm);
+  color: var(--text-secondary);
+}
+
+.termAir {
+  margin: 0;
+  font-size: var(--air-name);
+  line-height: var(--leading-read-sm);
+  color: var(--text-primary);
+}
+
+/* The station's own guidance, not ours, so it is marked as quoted advice. */
+.termAirTag {
+  display: inline-block;
+  margin-right: 6px;
+  font-size: var(--air-meta);
+  font-weight: 600;
+  color: var(--primary-mark);
+}
+
+
+/* =========================================================================
+   THE READING'S OWN PAGE, AND THE PUSH SHEET
+
+   The Broadcast tab is gone. Sharing was never a destination: it is an act
+   on one reading. Eight share UIs on Mobbin, Substack and TikTok included,
+   all draw it as a small box reached from the thing being shared, and
+   Nextdoor, which is almost this product, puts the share arrow straight on
+   the alert row. So the row carries the acts and the page opens over it.
+   ========================================================================= */
+
+.sheetHost {
+  position: fixed;
+  inset: 0;
+  /* Above .pop (1200). The map's in-place popover was covering the
+     reading it had just opened. */
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-6) var(--space-4);
+  background: var(--sheet-scrim);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  animation: sheetFade var(--dur-instant) var(--ease) both;
+}
+
+.sheetHost[data-on="false"] { display: none; }
+
+body[data-sheet="true"] { overflow: hidden; }
+
+@keyframes sheetFade { from { opacity: 0; } to { opacity: 1; } }
+
+.xrSheet {
+  width: 100%;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-surface);
+  box-shadow: var(--shadow-sheet);
+  overflow: hidden;
+  animation: sheetRise var(--dur-settle) var(--ease) both;
+}
+
+.xrSheet[data-size="page"] { max-width: 840px; }
+.xrSheet[data-size="push"] { max-width: 520px; }
+
+@keyframes sheetRise {
+  from { opacity: 0; transform: translateY(12px) scale(0.985); }
+  to   { opacity: 1; transform: none; }
+}
+
+.xrPage,
+.xrPush { display: flex; flex-direction: column; min-height: 0; }
+
+/* The head and the foot inherit the panel's own surface, separated by a
+   rule. A darker fill here reads as a hole through to the page behind. */
+.xrPageHead {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-elevated);
+  flex: 0 0 auto;
+}
+
+.xrPageGlyph {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-control);
+  background: var(--neutral-soft-16);
+  color: var(--text-secondary);
+}
+
+.xrPageTitles {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.xrPageTitle {
+  margin: 0;
+  font-size: var(--text-lg);
+  line-height: var(--leading-read);
+  font-weight: 600;
+  color: var(--text-primary);
+  text-wrap: balance;
+}
+
+.xrPageSub {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-read-sm);
+  color: var(--text-muted);
+}
+
+.xrPageState { flex: 0 0 auto; padding-top: 2px; }
+
+/* The bento. Facts of different sizes, laid out at different sizes, instead
+   of five labelled rows that made the biggest one look like the smallest. */
+
+
+/* A severity tile earns its hue because its label is the condition. */
+
+/* A fact with whoever established it. Every claim keeps its voice, because
+   the presenter is accountable for it on air. */
+.xrEv {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--divider);
+}
+
+.xrEv:last-child { border-bottom: 0; }
+
+.xrEvFact {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-read-sm);
+  color: var(--text-primary);
+}
+
+.xrEvSrc {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-cell);
+  color: var(--text-muted);
+}
+
+.xrPageFoot,
+.xrPushFoot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-top: 1px solid var(--border);
+  background: var(--bg-elevated);
+  flex: 0 0 auto;
+}
+
+.xrPushFoot { justify-content: flex-end; }
+
+.xrPageSpacer { flex: 1 1 auto; }
+
+/* ---- The push sheet --------------------------------------------------- */
+
+.xrPushHead {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-bottom: 1px solid var(--border);
+  flex: 0 0 auto;
+}
+
+.xrPushLangs,
+.xrPushGroups {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  flex-wrap: wrap;
+}
+
+.xrPushGroups { border-top: 1px solid var(--divider); }
+
+.xrPushK {
+  font-size: var(--text-sm);
+  line-height: var(--leading-cell);
+  font-weight: 600;
+  color: var(--text-muted);
+  flex: 0 0 auto;
+}
+
+/* The destination, stated rather than chosen (2026-12-13). It replaced a
+   row of filter chips: there is one WhatsApp group, so this is ordinary
+   text at the sheet's own reading size, and the note beside it says in
+   words that the one name is the whole audience. Chips would still read
+   as "pick one of these", which is the misunderstanding the change is
+   there to remove. */
+/* ---- The workshop's words for this message -----------------------------
+   A reference strip, not a control and not a status: no chips, no tint, no
+   border box. Chips would read as "pick one", and a status hue would claim
+   one of these terms is a condition something is in. It is a label and a
+   list of word pairs, which is what a glossary is.
+
+   Each pair stacks the English over the Ngakarimojong, so the eye runs
+   along the row it needs: a presenter scanning for "drought" finds it on
+   the top line and says what sits under it. Side by side, every pair would
+   need a separator between the two halves AND a wider gap between pairs,
+   and at 12px those two gaps are indistinguishable. */
+.xrPushSay {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  /* The SAME side inset as every other section of this sheet (16px): the
+     head, the language row, the message card and the footer all carry it,
+     and this one was written `12px 0` so its words sat flush against the
+     sheet's edge while everything above and below them was inset. 12px top
+     and bottom matches the language row, which is the same shape as this
+     one, a label with content under it, rather than a card. */
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--divider);
+}
+/* ONE PAIR PER ROW, not a wrapping strip. Side by side, two stacked pairs
+   read as a 2x2 grid instead of two pairs: the gap between pairs (20px) and
+   the gap inside one (a line) are different axes, and the eye binds whatever
+   is closest, which is the word beside it rather than the word under it.
+   A message carries one or two of these terms, so a column costs two lines
+   and removes the ambiguity completely. */
+.xrPushSayList { display: flex; flex-direction: column; gap: 4px; }
+.xrSayPair { display: flex; align-items: baseline; gap: var(--space-2); }
+.xrSayEn {
+  font-size: var(--text-sm);
+  line-height: var(--leading-cell);
+  color: var(--text-muted);
+  /* Fixed, so the Ngakarimojong words start on one left edge however long
+     the English is. Lining up the answers is what makes a glossary
+     scannable: the presenter runs down the second column, not along a
+     ragged one. Wide enough for the chart's longest single-word headwords
+     ("preparedness", "probability"); a longer phrase pushes its own row
+     out rather than widening every other row. */
+  flex: 0 0 auto;
+  min-width: 88px;
+}
+/* The Ngakarimojong is the ANSWER, so it carries the weight; the English is
+   the thing being looked up. Weight does this, not colour: terracotta would
+   read as a link to somewhere and a status hue as a condition, and neither
+   is true of a word you say out loud. */
+.xrSayNgk {
+  font-size: var(--text-sm);
+  line-height: var(--leading-cell);
+  color: var(--text-primary);
+  font-weight: 500;
+}
+.xrPushSayFrom {
+  font-size: var(--text-sm);
+  line-height: var(--leading-cell);
+  color: var(--text-muted);
+}
+
+.xrPushTo {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  min-width: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-cell);
+  color: var(--text-primary);
+}
+
+.xrPushToNote { color: var(--text-muted); }
+
+.xrLangs { display: flex; gap: var(--space-2); }
+
+/* The mark is a flag in a circle, like an avatar, because it stands for a
+   voice and not because it is a button. It carries the country's flag with
+   the code beneath it, so the pair still reads when the two flags are
+   unfamiliar and when a screen reader hits it: the name is on the button's
+   aria-label and spelled out beside the dots as well. The earlier version
+   was letters only; the reasoning for the change is on LANGS in board.js. */
+.xrLang {
+  /* xr-pill: a language mark reads as a face, not a control; the round
+     shape is what separates it from the chips in the same sheet */
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background var(--dur-instant) var(--ease),
+              color var(--dur-instant) var(--ease),
+              border-color var(--dur-instant) var(--ease);
+}
+
+/* A gloved operator on a shop terminal cannot land a 36px circle reliably,
+   and two of these sit 8px apart. */
+.xrLang::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+}
+
+.xrLang:hover { background: var(--bg-hover); color: var(--text-primary); }
+
+.xrLang[aria-pressed="true"] {
+  background: var(--nav-selected-bg);
+  border-color: var(--primary-mark);
+  color: var(--nav-selected-ink);
+}
+
+.xrPushLangName {
+  font-size: var(--text-sm);
+  line-height: var(--leading-cell);
+  color: var(--text-primary);
+}
+
+.xrPushSent {
+  margin: 0;
+  padding: var(--space-2) var(--space-4) var(--space-3);
+  font-size: var(--text-sm);
+  line-height: var(--leading-read-sm);
+  color: var(--text-muted);
+}
+
+/* ---- What the row gained ---------------------------------------------- */
+
+.xrAlertActs {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: 0 0 auto;
+}
+
+/* A column now, not a row: head on top, foot under it. The acts used to
+   sit in a second column beside the head, which pinned them level with the
+   headline and left the bottom of a three-line card empty. */
+.xrAlert { display: flex; flex-direction: column; gap: var(--space-2); }
+.xrAlert .xrAlertHead { width: 100%; min-width: 0; }
+
+/* State on the left, acts hard right. The left indent lines the pill up
+   with the headline above it rather than with the glyph tile, so the card
+   has one text edge down its whole height. */
+.xrAlertFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  /* The glyph tile (36px) plus the head's gap (--space-4), so the foot's
+     left edge is the text column's left edge. */
+  padding-left: calc(36px + var(--space-4));
+}
+
+/* The arrival date, hard right of the headline. --text-muted and nowrap:
+   it is the one thing on that line that must never wrap, because a date
+   broken over two lines stops being readable as a date. */
+.xrAlertWhen {
+  flex: 0 0 auto;
+  font-size: var(--text-sm);
+  line-height: var(--leading-read-sm);
+  color: var(--text-muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.xrAlertActs .dsBtn[aria-pressed="true"] { color: var(--primary-mark); }
+
+/* The act that happened, and when. Never a bare "Pushed": a reader seeing
+   that goes looking for where and to whom, and the row already has room. */
+.xrAlertState {
+  font-size: var(--text-sm);
+  line-height: var(--leading-cell);
+  color: var(--success-bright);
+  font-weight: 600;
+}
+
+@media (max-width: 900px) {
+  .sheetHost { padding: 0; align-items: flex-end; }
+
+  .xrSheet {
+    max-width: none;
+    max-height: 92dvh;
+    border-radius: var(--radius-surface) var(--radius-surface)
+                   var(--radius-none) var(--radius-none);
+    border-bottom: 0;
+  }
+
+  /* The map stops sitting beside the reading. At 375px a 132px column left
+     the text 16 characters wide, which is a column of syllables. */
+  .xrPlaceFig { flex-direction: row; align-items: center; gap: var(--space-4); }
+  .xrMini { width: 96px; height: 96px; flex: 0 0 auto; }
+  .xrPlaceFig figcaption { text-align: left; }
+
+  .xrPageBody { padding: var(--space-4) var(--space-4) var(--space-3); gap: var(--space-4); }
+  /* Three buttons do not fit one phone row, and the one that fell off the
+     edge was the primary. Bookmark and Copy share the first row; the act
+     the sheet exists for gets its own, full width. */
+  /* The state chip drops to its own row. Beside the title it left about
+     110px for the headline, which broke "crisis-level" over four lines. */
+  .xrPageHead { flex-wrap: wrap; }
+  /* A wrapping flex line breaks on an item's CONTENT width before shrink is
+     applied, so a long headline pushed the close button onto its own row.
+     A zero basis lets the title shrink instead of breaking the line. */
+  .xrPageTitles { flex-basis: 0; }
+  .xrPageState { order: 4; flex-basis: 100%; padding-top: 0; }
+
+  .xrPageFoot { flex-wrap: wrap; }
+  .xrPageSpacer { display: none; }
+  .xrPageFoot .dsBtn[data-variant="primary"] { flex: 1 0 100%; }
+}
+
+
+/* ---- The page, calm --------------------------------------------------
+   Flat. The panel is one surface and the sections are separated by air and
+   a hairline, never by a second box inside the first. Eight bordered grey
+   rectangles at identical weight gave the eye nowhere to land, which is
+   what made a page with six facts on it feel like a form.               */
+
+.xrPageBody {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable both-edges;
+  padding: var(--space-6) var(--space-6) var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+/* The one block of prose on the page, and the place it happened. */
+
+.xrLedeText {
+  margin: 0;
+  font-size: var(--text-lg);
+  line-height: var(--leading-read);
+  color: var(--text-primary);
+  max-width: 56ch;
+  text-wrap: pretty;
+}
+
+.xrPlaceFig {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.xrPlaceFig figcaption {
+  font-size: var(--text-sm);
+  line-height: var(--leading-read-sm);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.xrMini {
+  width: 100%;
+  height: 120px;
+  display: block;
+}
+
+.xrMiniZone {
+  fill: var(--neutral-soft-16);
+  stroke: var(--bg-elevated);
+  stroke-width: 6;
+  transition: fill var(--dur-settle) var(--ease);
+}
+
+.xrMiniZone[data-on="true"] { fill: var(--primary-mark); }
+
+/* ---- The span, drawn on the season ---------------------------------- */
+
+
+.xrSeason {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 3px;
+  width: 100%;
+}
+
+/* The labels stay on the 12px tier at every width: 10px is the column-head
+   tier and a 10px month strip is what makes a whole panel read as small. */
+.xrSeasonLab { min-width: 0; }
+
+.xrSeasonCell {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.xrSeasonBar {
+  height: 6px;
+  border-radius: var(--radius-control);
+  background: var(--neutral-soft-16);
+  transition: background var(--dur-settle) var(--ease);
+}
+
+.xrSeasonCell[data-in="true"] .xrSeasonBar { background: var(--primary-mark); }
+
+.xrSeasonLab {
+  font-size: var(--text-sm);
+  line-height: var(--leading-cell);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.xrSeasonCell[data-in="true"] .xrSeasonLab { color: var(--text-primary); }
+
+/* The month the board is reading. A dot under the label, not a different
+   fill, so "in the span" and "today" stay two separate readings. */
+.xrSeasonCell[data-now="true"] .xrSeasonLab::after {
+  content: "";
+  display: block;
+  width: 3px;
+  height: 3px;
+  margin: 3px auto 0;
+  border-radius: var(--radius-full);
+  background: var(--text-muted);
+}
+
+/* ---- Three small facts, no boxes ------------------------------------ */
+
+
+.xrStatV {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-read-sm);
+  color: var(--text-primary);
+}
+
+.xrSteps { display: flex; gap: 3px; }
+
+.xrStep {
+  width: 18px;
+  height: 5px;
+  border-radius: var(--radius-control);
+  background: var(--neutral-soft-16);
+}
+
+.xrSteps[data-tone="moderate"] .xrStep[data-on="true"] { background: var(--lvl-moderate); }
+.xrSteps[data-tone="warning"]  .xrStep[data-on="true"] { background: var(--lvl-warning); }
+.xrSteps[data-tone="mild"]     .xrStep[data-on="true"] { background: var(--lvl-mild); }
+.xrSteps[data-tone="normal"]   .xrStep[data-on="true"] { background: var(--lvl-normal); }
+.xrSteps[data-tone="info"]     .xrStep[data-on="true"] { background: var(--lvl-info); }
+
+/* ---- Context, folded ------------------------------------------------- */
+
+
+/* ---- Cards on a canvas ----------------------------------------------
+   Shopify's order page is the reference: the sheet is a canvas, and each
+   thing you might look up is its own card on it. A single flat panel gave
+   every fact the same weight and left the accent as the only colour on
+   screen.                                                               */
+
+.xrPageBody {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable both-edges;
+  padding: var(--space-4);
+  background: var(--bg-surface);
+}
+
+
+.xrMain,
+.xrRail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+
+/* The artifact runs to the card's edge: a published map inset by 16px on a
+   card that is itself inset reads as a picture of a picture. */
+
+
+.xrLedeText {
+  margin: 0;
+  font-size: var(--text-lg);
+  line-height: var(--leading-read);
+  color: var(--text-primary);
+  max-width: 56ch;
+  text-wrap: pretty;
+}
+
+.xrEvList { display: flex; flex-direction: column; }
+
+/* ---- The published map ---------------------------------------------- */
+
+
+/* The silhouette, as one wash. The districts tile edge to edge, so a flat
+   fill with no stroke reads as the sub-region's shape rather than as nine
+   boxes, and the map's own colour still shows through it. */
+
+/* Ring and label are drawn twice: a dark pass under a light one. The map
+   below runs from dark red to white, so a single colour that reads on its
+   average reads on none of its parts. */
+.xrArtRingUnder,
+
+
+.xrArtLabel,
+
+
+.xrArtSrc {
+  font-size: var(--text-sm);
+  line-height: var(--leading-read-sm);
+  color: var(--text-muted);
+}
+
+/* ---- The season, by what the season WAS ------------------------------
+   Growing, dry and rain are three different conditions, so they are three
+   different hues from the scene tokens. Painting all twelve months in the
+   accent made the strip say only "this one is lit", which the span mark
+   already says.                                                         */
+
+.xrSeasonCell[data-scene="growing"] .xrSeasonBar { background: var(--season-growing); }
+.xrSeasonCell[data-scene="dry"]     .xrSeasonBar { background: var(--season-dry); }
+.xrSeasonCell[data-scene="rain"]    .xrSeasonBar { background: var(--season-rain); }
+
+/* In the span the bar doubles and keeps its own hue; outside it the hue
+   stays but drops back, so the strip reads as a year with a stretch
+   marked on it rather than as a progress bar. */
+.xrSeasonCell[data-in="false"] .xrSeasonBar { opacity: 0.34; }
+.xrSeasonCell[data-in="true"]  .xrSeasonBar { height: 10px; }
+
+.xrSeasonCell[data-in="true"] .xrSeasonLab { font-weight: 600; }
+
+
+/* ---- The bento ------------------------------------------------------
+   Apple Weather's shape: a wide column of what you read and watch, a
+   narrow rail of what you look up, every item its own tile on a canvas.  */
+
+.xrBento {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 268px;
+  gap: var(--space-3);
+  align-items: start;
+}
+
+.xrWide,
+.xrRail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.xrTile {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-surface);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.xrTileK {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-cell);
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.xrTileV {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-read-sm);
+  color: var(--text-primary);
+}
+
+.xrTileHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.xrLayerPick { display: flex; gap: var(--space-1); }
+
+/* ---- Live rainfall --------------------------------------------------- */
+
+.xrChart { display: flex; flex-direction: column; gap: var(--space-2); }
+
+.xrChartBars {
+  display: flex;
+  align-items: flex-end;
+  gap: 1px;
+  height: 92px;
+}
+
+.xrBar {
+  flex: 1 1 0;
+  min-width: 0;
+  background: var(--season-rain);
+  border-radius: 1px 1px 0 0;
+}
+
+/* The forecast is the same measurement taken a different way, so it keeps
+   the hue and loses the solidity rather than changing colour. */
+.xrBar[data-future="true"] { opacity: 0.42; }
+
+.xrBar[data-edge="true"] { box-shadow: -1px 0 0 0 var(--divider-strong); }
+
+.xrChartFoot {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--text-sm);
+  line-height: var(--leading-cell);
+  color: var(--text-muted);
+}
+
+.xrChartNow { color: var(--text-primary); }
+
+.xrChartWait {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-read-sm);
+  color: var(--text-muted);
+}
+
+/* ---- The live map ---------------------------------------------------- */
+
+.xrLive { position: relative; }
+
+.xrLiveCanvas {
+  height: 300px;
+  width: 100%;
+  border-radius: var(--radius-control);
+  overflow: hidden;
+  background: var(--bg-surface);
+}
+
+/* Apple floats the scale over the map rather than beside it, so the map
+   keeps the full width and the scale stays with what it explains. */
+.xrLiveLegend {
+  position: absolute;
+  left: var(--space-2);
+  bottom: var(--space-2);
+  z-index: 400;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-2) var(--space-3);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-popover);
+  max-width: 220px;
+}
+
+.xrLiveLegendK {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-cell);
+  color: var(--text-muted);
+}
+
+.xrLiveLegendImg { width: 100%; height: auto; display: block; }
+
+.xrArtSrc {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-read-sm);
+  color: var(--text-muted);
+}
+
+.xrEvList { display: flex; flex-direction: column; }
+
+.xrLedeText {
+  margin: 0;
+  font-size: var(--text-lg);
+  line-height: var(--leading-read);
+  color: var(--text-primary);
+  max-width: 56ch;
+  text-wrap: pretty;
+}
+
+.xrTileLede { gap: 0; }
+
+
+/* ---- Search and Filters, on one line --------------------------------
+   Citizen's shape: the search field with the filter control beside it, and
+   the categories behind it. Nine chips standing open above the list pushed
+   the readings below the fold.                                           */
+
+.railFind {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 4px;
+}
+
+.railFind .railSearch { flex: 1 1 auto; min-width: 0; }
+
+.dsBtnCount {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  box-sizing: border-box;
+  border-radius: var(--radius-full);
+  background: var(--nav-selected-bg);
+  color: var(--nav-selected-ink);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.railFilters[data-open="true"] { padding-top: var(--space-2); }
+
+/* ---- Severity, where you see it first -------------------------------- */
+
+/* The reading's PAGE keeps the worded pill. There the reader has stopped on
+   one reading and has room for the word; in the list they are scanning and
+   want the shape. */
+.xrPageSev {
+  flex: 0 0 auto;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  height: var(--chip-sm);
+  padding: 0 7px;
+  border-radius: var(--radius-control);
+  font-size: var(--text-sm);
+  line-height: 1;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.xrPageSev[data-tone="moderate"] { background: var(--lvl-moderate-soft); color: var(--lvl-moderate-ink); }
+.xrPageSev[data-tone="warning"]  { background: var(--lvl-warning-soft);  color: var(--lvl-warning-ink); }
+.xrPageSev[data-tone="mild"]     { background: var(--lvl-mild-soft);     color: var(--lvl-mild-ink); }
+.xrPageSev[data-tone="normal"]   { background: var(--lvl-normal-soft);   color: var(--lvl-normal-ink); }
+.xrPageSev[data-tone="info"]     { background: var(--lvl-info-soft);     color: var(--lvl-info-ink); }
+.xrPageSev[data-tone="unstated"] { background: var(--lvl-unstated-soft); color: var(--lvl-unstated-ink); }
+
+/* In a ROW the severity is a mark, not a pill: no plate, no padding, no
+   word. The icon carries its own colour (see --sev-* in tokens.css) and
+   the word rides on aria-label and title, so nothing is lost to a screen
+   reader or a hover. */
+.xrAlertSev {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.xrAlertSev svg { display: block; }
+
+/* ---- The row's preview, held short ----------------------------------
+   Two lines and a column that stops well short of the row's edge. A
+   preview that runs the full width and three lines deep is the reading,
+   so there is nothing left for opening it to be for.                     */
+
+/* ONE line, not two (2026-12-13). Measured at the rail's width: not one
+   of the nine bodies runs past two lines, so a two-line clamp cut nothing
+   and "more" could never honestly appear. Worse, the two rows that LOOKED
+   cut were only cut because the words "... more" sat inside the paragraph
+   and pushed them onto a third line: the label was manufacturing the
+   truncation it announced.
+
+   At one line eight of the nine are genuinely cut, so "more" means what it
+   says everywhere it appears, and the list gets a row shorter per card.
+   The type does not change: same size, same leading, one line of it. */
+.xrAlertSay {
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  max-width: 68ch;
+}
+
+/* The preview's own row, a sibling of the head button (2026-12-13).
+   Indented by the mark's 36px slot plus the head's gap, the same sum
+   .xrAlertFoot uses, so the text column has one unbroken left edge from
+   the headline down to the New tag. Change the slot and all three move. */
+.xrAlertSayRow {
+  /* A flex ROW, so "more" sits at the end of the clamped line instead of
+     dropping below it. .xrAlertSay has to be a block for -webkit-line-clamp
+     to work at all, and a block pushes whatever follows onto the next line,
+     which is how the affordance ended up on a line of its own under the
+     sentence it belongs to. Baseline-aligned so the two sit on one line of
+     type rather than on two boxes that happen to touch. */
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  padding-left: calc(36px + var(--space-4));
+  margin-top: 2px;
+}
+
+/* The sentence takes the room and yields it: min-width 0 is what lets a
+   flex child shrink below its content and clamp, instead of pushing the
+   button off the card. */
+.xrAlertSayRow .xrAlertSay { flex: 0 1 auto; min-width: 0; }
+.xrAlertSayRow .xrAlertMore { flex: 0 0 auto; }
+
+/* Unfolded, it goes back to normal flow so "less" follows the last word
+   instead of hanging at the first line's baseline beside a paragraph. */
+.xrAlertSayRow[data-expanded="true"] { display: block; }
+
+/* "more" is a real button now, not a span inside the head button. A
+   control nested in a control is invalid markup and the outer one eats
+   its clicks, which is exactly what it did: pressing "more" opened the
+   reading instead of unfolding it. Boxless and inheriting the line's
+   size, so it reads as the end of the sentence rather than as a control
+   parked after it. */
+.xrAlertMore {
+  display: none;
+  /* xr-reset: a text affordance in a line of prose, not a boxed control */
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+  /* NEUTRAL, not the link colour (2026-12-13). "more" does not go
+     anywhere: it unfolds the line it sits on, which makes it a control
+     label, and a control's label is ink. It was the one piece of running
+     text on the light card wearing the deep gold, and deep gold at 14px
+     is the "dull yellow" on screen: the token has to be walked down to
+     an olive to stay readable on white, so the brighter the brand gets
+     the duller this got. Ink sidesteps the trade entirely. */
+  color: var(--text-secondary);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.xrAlertMore:hover { color: var(--text-primary); }
+
+/* The card lifts as one object under the cursor, which is the other half
+   of saying it is pressable: light shows the whole surface responding,
+   not just the line the pointer is over. Layered over whatever fill the
+   row already has (read, unread, light, dark) rather than replacing it,
+   so neither state loses its own identity on hover. */
+.rail .xrAlert:hover { background-image: linear-gradient(var(--overlay-hover), var(--overlay-hover)); }
+
+/* Shown only where the clamp actually cut something, which board.js
+   measures after layout, or where the reader has unfolded the row and
+   needs the way back. */
+.xrAlertSayRow[data-clipped="true"] .xrAlertMore,
+.xrAlertSayRow[data-expanded="true"] .xrAlertMore { display: inline; }
+
+.xrAlertMore:hover { text-decoration: underline; }
+
+/* Unfolded: the clamp comes off and the whole body stands in the row. */
+.xrAlertSayRow[data-expanded="true"] .xrAlertSay {
+  display: block;
+  -webkit-line-clamp: none;
+}
+
+/* No ellipsis once it is open: nothing is cut, so nothing trails off. */
+
+
+/* ---- An unread card ---------------------------------------------------
+   A fill one short step above the resting card, mixed from the dot's own
+   colour. It stops short of --bg-hover on purpose: an unread row still
+   has to light up when the cursor crosses it, and a row already sitting
+   on the hover rung cannot. The border warms by the same logic, so the
+   card reads as one object rather than a tinted panel in a grey frame. */
+.xrAlert[data-unread="true"] {
+  background: var(--unread-fill);
+  border-color: color-mix(in srgb, var(--unread-dot) 22%, var(--border));
+}
+/* This one governs a card on a PAGE. The rail's cards are frosted glass
+   and are painted further down by `.rail .xrAlert`, which is written
+   later and wins; their unread fills live beside that rule, not here. A
+   single rule cannot serve both, because one is an opaque rung on the
+   surface ladder and the other is a translucent film over a gradient. */
+
+/* NO ellipsis of its own any more (2026-12-13). -webkit-line-clamp draws
+   one itself at the cut, so this second one rendered "Take thin or... ...
+   more". The clamp's ellipsis is also the honest one: it appears exactly
+   where text was removed, which this one could not know. */
+
+
+/* ---- The mark, visibly marked ---------------------------------------- */
+
+[data-mark][aria-pressed="true"] { color: var(--link); }
+[data-mark][aria-pressed="true"] svg { fill: currentColor; }
+
+/* .railFilters sets display:flex, which outranks the browser's own
+   [hidden]{display:none}, so the panel stayed open with the attribute set. */
+.railFilters[hidden] { display: none; }
+
+/* The headline's companions sit on the headline's LINE, not centred against
+   the whole two-line title block, which dropped them half a line low. */
+.xrPageActs {
+  flex: 0 0 auto;
+  align-self: flex-start;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--leading-read);
+}
+
+/* ---- The bento on a phone -------------------------------------------
+   These must sit AFTER the bento's own rules: the older mobile block is
+   higher up the file, so anything it said about .xrBento would lose to
+   the desktop grid on source order. That is why the two columns survived
+   at 375px and squeezed the map to 27px.                                */
+
+@media (max-width: 900px) {
+  .xrBento { grid-template-columns: minmax(0, 1fr); }
+
+  /* The rail is look-up detail. On a phone it belongs under what you read,
+     not beside it. */
+  .xrRail { order: 2; }
+  .xrWide { order: 1; }
+
+  /* The headline's companions wrap to their own line rather than taking
+     225px out of a 375px screen and breaking the title one word per line. */
+  .xrPageActs {
+    order: 4;
+    flex-basis: 100%;
+    align-self: stretch;
+    min-height: 0;
+  }
+
+  .xrPageTitles { flex-basis: 0; }
+
+  /* Superseded: .xrPageState now lives inside .xrPageActs. */
+  .xrPageState { order: 0; flex-basis: auto; }
+
+  .xrLiveCanvas { height: 240px; }
+
+  .xrAlertSay { max-width: none; }
+}
+
+/* ---- The row's right side -------------------------------------------
+   Severity and Live are ONE cluster. As separate children of a
+   space-between row, the title pushed Live to the far edge and left a
+   hand's width of nothing between the two chips.                        */
+
+.xrAlertMarks {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* The severity mark's slot. It stays 36px wide whatever the mark inside
+   it measures, because .xrAlertFoot indents itself by exactly this plus
+   the head's gap to line its own left edge up with the text column. Change
+   the number here and the foot's indent has to move with it.
+
+   NO plate behind it: the mark is already a filled shape in its own
+   colour, so a tinted square would be a second background fighting the
+   first, in a tint taken from the very tone the shape is reporting. */
+.xrAlertSev {
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+}
+
+/* Dense row actions are the 32px tier with a 16px glyph (CLAUDE.md sec.12
+   Standard). 28px buttons holding 12px Micro glyphs read as specks at the
+   end of a row of 13px text. */
+.xrAlertActs {
+  align-self: flex-start;
+  align-items: center;
+  gap: var(--space-1, 4px);
+  min-height: var(--leading-read);
+  padding-right: 0;
+}
+
+/* The preview stops well short of the actions instead of running under
+   them. This is the column the action icons were being squeezed out of. */
+.xrAlertSay { max-width: 54ch; }
+
+.xrAlertBody { padding-right: var(--space-2); }
+
+/* Both right-hand clusters centre on the TITLE's line box, so a 20px chip
+   and a 32px button land on one centreline. A fixed height (not min-height)
+   is what does it: the taller button overflows the box evenly instead of
+   stretching it and dragging its own centre down. */
+.xrAlertMarks,
+.xrAlertActs {
+  align-self: flex-start;
+  height: var(--leading-read);
+  min-height: 0;
+}
+
+
+/* ---- One screen: drawer and map (2026-12-11) -----------------------------
+   The Alerts / Map switch is gone. Nobody used it, and with a single
+   WhatsApp group there is one audience, so there is one pile of readings.
+   Citizen's shape: the readings scroll on the left and the map holds the
+   right and never moves, so a presenter never has to choose between seeing
+   where something is and seeing what it says. */
+
+.rail {
+  flex: 0 0 45%;
+  width: auto;
+  /* A drawer wider than this stops being a list and starts being a page;
+     narrower and the two-line rows wrap to four. */
+  max-width: 620px;
+  min-width: 340px;
+}
+
+.stage { flex: 1 1 55%; }
+
+/* Citizen's "Showing 254 incidents from the past 24 hours". It sits above
+   the list, not over the map, because it counts what the list is showing. */
+.railTally {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0 4px;
+  font-size: var(--text-sm);
+  line-height: var(--leading-read-sm);
+  color: var(--text-muted);
+}
+
+/* The place name belongs on the map, as Citizen's city chip does. A header
+   bar over the map would spend a row of height on one word. */
+.mapChip {
+  position: absolute;
+  top: calc(var(--space-3) + env(safe-area-inset-top, 0px));
+  right: var(--space-3);
+  z-index: 500;
+  margin: 0;
+  padding: 0 var(--space-3);
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-surface);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-popover);
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: var(--text-primary);
+  pointer-events: none;
+}
+
+/* The map is the whole stage now, so it never fades out. */
+.paneMap { opacity: 1; pointer-events: auto; }
+
+/* The rows moved from a wide stage into a 45% drawer. 54ch was measured
+   against the old width and now forces a scrollbar. */
+.railList .xrAlertSay { max-width: none; }
+.railList .stageSummary { margin-bottom: var(--space-3); }
+.railList .alertList { margin: 0; padding: 0; list-style: none; }
+
+@media (max-width: 900px) {
+  .board { flex-direction: column; }
+  .rail {
+    flex: 1 1 auto;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    height: auto;
+    order: 2;
+    border-right: none;
+    border-top: 1px solid var(--divider);
+  }
+  .stage { flex: 0 0 auto; height: 46dvh; order: 1; }
+}
+
+/* The phone list was 234px tall, about one and a half rows, because the rail
+   kept its desktop 100dvh scroll inside a column that had already given the
+   map 46dvh. On a phone the list IS the screen, so the map takes a smaller
+   fixed slice and the drawer grows with the document instead of scrolling
+   inside itself. */
+@media (max-width: 900px) {
+  .board { min-height: 0; }
+  .stage { height: 38dvh; min-height: 260px; }
+  .rail { height: auto; overflow: visible; padding-bottom: var(--space-4); }
+  .railList { overflow: visible; flex: 0 0 auto; }
+}
+
+/* ---- One surface: navy glass (2026-12-11) --------------------------------
+   The rail carries data-ds="v1" data-theme="dark" in the markup, which is
+   what actually fixes this. Painting it dark in CSS alone left every child
+   resolving LIGHT tokens on a dark panel: pastel glyph tiles, dark chip ink
+   on navy, muted text at about 2:1. Nothing there passed contrast, and
+   patching each one would have been twenty rules that drift apart.
+
+   The base [data-ds="v1"] block IS the dark theme and [data-theme="light"]
+   overrides it, so re-declaring the scope on the rail makes every token
+   inside resolve dark and every descendant inherit it. Chips, pills, glyph
+   tiles, borders and muted text come right on their own, at the contrast
+   the system already calibrated for dark.
+
+   It stays IN THE FLOW. Floating it over the map was tried first, to give
+   the blur something to work on, and it broke the district popover: #pop is
+   anchored by measuring the rail, so taking the rail out of the flow sent
+   every title to one word per line. */
+
+.rail {
+  /* The aura, taken from Jeevy's My Workspace (MyWorkspace.module.css). A
+     single radial glow from above the panel, every stop written as
+     color-mix(token, transparent) so it tints from the palette and carries
+     no colour literal: X7 there, gate C27 here, the same rule.
+
+     It is a background LAYER rather than the ::before that My Workspace
+     uses. The rail already has backdrop-filter, which makes a stacking
+     context of its own, and a z-index: -1 child inside one paints behind
+     the rail's fill instead of over it.
+
+     Weaker than the original (22 / 10 against 38 / 18) because this board
+     is near-black and that one sits on --bg-surface. At My Workspace's
+     strength the glow read as a blue cast over the whole drawer. */
+  /* Black at the top, violet at the bottom. The drawer is the lit object on
+     this board, so the list reads INTO light instead of fading out of it,
+     and the head (logo, search, tally) sits on black where nothing competes
+     with it.
+
+     The time-of-day aura survives as --aura-lift, which varies how far up
+     the glow reaches and how strong it is. It no longer changes the HUE:
+     an aura that turned the drawer terracotta at dawn stopped it being a
+     purple theme for a third of the day.
+
+     Two layers, not one: the linear gradient is the body of the light and
+     the radial is its source, low and off the bottom edge, which is what
+     stops the linear ramp reading as a flat printed fade. */
+  --aura-lift: 58%;
+  --aura-str: 0.85;
+  /* One knob over the whole wash (2026-12-11, Pradeep: "reduce the strength
+     of the gradient here"). --aura-str is the time of day, which steps on
+     its own below, so turning the glow down meant editing five numbers that
+     then drifted apart. This multiplies all of them, so the dawn / day /
+     dusk / night relationship is kept and only the overall level moves.
+     0.45 takes the foot of the drawer off near-solid violet, which was
+     brighter exactly where the cards are and left them fighting it. */
+  --aura-gain: 0.26;
+  background:
+    /* BRIGHT YELLOW, not blue (2026-12-13, Pradeep: "even the background
+       gradient is still blue on the light theme. Use a bright light
+       yellow"). This bloom was mixed from --info, a blue, which is why the
+       light drawer read cool while the dark one glowed gold: the two
+       themes were lit by different colours.
+
+       It is the only place on the light board where the brand yellow can
+       be BRIGHT. Yellow cannot be ink here - the brand gold is 1.51:1 on
+       white, so as text or a hairline it must walk down into olive - but
+       as a wash it is lit from behind by the white under it, which is
+       exactly the case where full saturation works.
+
+       16%, pulled back from 34% (2026-12-13, Pradeep: "reduce the
+       strength of the yellow on the gradient"). At 34 the wash was
+       competing with the cards sitting on it; the bloom is meant to say
+       where the light falls, not to be the brightest thing on screen. */
+    radial-gradient(
+      ellipse 90% 55% at 50% -8%,
+      color-mix(in srgb, var(--primary) 16%, transparent),
+      transparent 85%
+    ),
+    var(--map-glass);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border-right: 1px solid var(--map-glass-stroke);
+}
+
+/* DARK ONLY. The gradient drawer is a dark-theme object: a light theme
+   wearing it got a near-black panel with light-theme ink on it, so every
+   secondary line went invisible. Light keeps the glass above. */
+[data-theme="dark"] .rail {
+  background:
+    /* ONE off-centre bloom, high and to the right (2026-12-12, Pradeep:
+       "not on the top, not on the bottom, on the 25 or 30% and to the
+       right... so random").
+
+       Every version before this was symmetric about the panel's vertical
+       axis and anchored to an edge, so it read as a fill the panel had
+       been given rather than as light falling on it. Light in a room
+       comes from somewhere, and that somewhere is off to one side. At
+       74% across and a quarter of the way down, the bloom's centre sits
+       in open space between the search field and the third card, its
+       falloff reaches all four corners at different distances, and no
+       edge of the panel gets a symmetric treatment.
+
+       The vertical position still rides --aura-lift, so the bloom drifts
+       with the Karamoja day: dawn 25%, day 22%, dusk 27%, night 33%. */
+    radial-gradient(
+      ellipse 92% 46% at 74% calc(var(--aura-lift) * 0.5),
+      color-mix(in srgb, var(--rail-glow) calc(var(--aura-str) * var(--aura-gain) * 62%), transparent),
+      color-mix(in srgb, var(--rail-glow) calc(var(--aura-str) * var(--aura-gain) * 22%), transparent) 52%,
+      transparent 86%
+    ),
+    /* The base is nearly flat now. The six-stop vertical ramp existed to
+       carry the glow up from the foot; with the bloom doing that job, the
+       same ramp only put a second, competing light source under the
+       first. It keeps a trace of lift so the panel is not a flat
+       rectangle. */
+    linear-gradient(
+      to bottom,
+      var(--rail-dark) 0%,
+      color-mix(in srgb, var(--rail-glow) calc(var(--aura-gain) * 7%), var(--rail-dark)) 62%,
+      color-mix(in srgb, var(--rail-glow) calc(var(--aura-str) * var(--aura-gain) * 13%), var(--rail-dark)) 100%
+    );
+  transition: --aura-lift 1s ease-in-out, --aura-str 1s ease-in-out;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* The summary's own card is .xrSummary. Dressing #stageSummary as well put a
+   second bordered box around it with padding between the two, which is the
+   sharp-edged container around the card. The wrapper is a position in the
+   list, not a surface. */
+.rail .stageSummary {
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+/* Rows on glass take the glass tier's own corner. A 6px card is right on a
+   page; inside a blurred panel the softer corner is what makes the row read
+   as part of the panel rather than a document dropped onto it. */
+.rail .xrAlert,
+.rail .xrSummary { border-radius: var(--radius-glass-sm); }
+
+/* Frosted, not filled. A solid --bg-elevated card cut a flat rectangle out
+   of the gradient behind it and the drawer stopped being one object. These
+   are a 4% white fill over a blur of whatever is underneath, so each card
+   takes the colour of the part of the gradient it happens to sit on: black
+   at the top of the list, violet at the bottom, with no card knowing which.
+
+   The fill and the blur only. A grain overlay was tried here and removed
+   (2026-12-11, Pradeep): at this card size the noise read as a dirty
+   screen rather than as scattered light, and it sat over every line of
+   type in the drawer. */
+[data-theme="dark"] .rail .xrAlert,
+[data-theme="dark"] .rail .xrSummary {
+  background: var(--frost-fill);
+  border: 1px solid var(--frost-stroke);
+  -webkit-backdrop-filter: var(--frost-blur);
+  backdrop-filter: var(--frost-blur);
+}
+
+/* An unread card on the glass: the same film, one step denser and warmed
+   toward the dot (2026-12-13, Pradeep: "can the unread stuff be more
+   distinctive, like a little elevated fill"). It keeps the blur, so it is
+   still the drawer's own material rather than a panel laid on top.
+
+   Both selectors sit AFTER the frost rules above and carry a class more,
+   which is what makes them apply at all: the plain .xrAlert[data-unread]
+   rule further up ties with `.rail .xrAlert` on specificity and loses on
+   order, so the fill silently did nothing until it was written here. */
+.rail .xrAlert[data-unread="true"] {
+  background: var(--frost-fill-unread);
+  border-color: var(--frost-stroke-unread);
+}
+
+[data-theme="dark"] .rail .xrAlert[data-unread="true"] {
+  background: var(--frost-fill-unread);
+  border: 1px solid var(--frost-stroke-unread);
+}
+
+/* ---- A read card steps BACK, which is what actually reads -------------
+   (2026-12-13.) Checked against how real notification lists do it, on
+   Mobbin: monday.com, Craft, Slack, Mindtrip, ASOS, Linktree, Superlist
+   and Strava. Every one of the eight separates read from unread with INK
+   first - the unread row carries full-strength text and the read row is
+   greyed down - and only three of them add a tint on top of that.
+
+   Mine had it the wrong way round: both rows carried the same black
+   headline and a 4% fill was left to do the whole job alone, which is why
+   the distinction did not register. The fill stays, but it is now the
+   quieter half of the signal. Strava and Craft make the point most
+   plainly by using no fill at all.
+
+   Colours, not opacity: dimming the whole card also dims its text below
+   4.5:1, and a reading you have already opened still has to be readable.
+   The severity mark is the one thing that takes opacity, because it is a
+   shape rather than type. */
+.rail .xrAlert:not([data-unread]) .xrAlertLine { color: var(--text-secondary); }
+.rail .xrAlert:not([data-unread]) .xrAlertSay,
+.rail .xrAlert:not([data-unread]) .xrAlertPlace,
+.rail .xrAlert:not([data-unread]) .xrAlertWhen { color: var(--text-muted); }
+.rail .xrAlert:not([data-unread]) .xrAlertSev { opacity: 0.55; }
+
+/* Dark keeps the drawer's own ink, one rung down rather than the page's:
+   --rail-ink-* exist because the page tokens are read against near-black
+   and the lit end of this drawer is not. */
+[data-theme="dark"] .rail .xrAlert:not([data-unread]) .xrAlertLine,
+[data-theme="dark"] .rail .xrAlert:not([data-unread]) .xrAlertSay,
+[data-theme="dark"] .rail .xrAlert:not([data-unread]) .xrAlertPlace,
+[data-theme="dark"] .rail .xrAlert:not([data-unread]) .xrAlertWhen {
+  color: var(--rail-ink-mute);
+}
+
+/* ---- Light does it the other way round --------------------------------
+   (2026-12-13, Pradeep: "the unread, it doesn't make sense and doesn't do
+   the thing that we wanted".) He was right and it was backwards: I washed
+   the UNREAD card with grey, so on a white page the unread rows sank and
+   the one already-read card, still plain white with its border, was the
+   only one that stood out. The list was advertising exactly the row you
+   had finished with.
+
+   On a light surface "raised" is WHITER, not darker, and there is no
+   whiter than white: so the step has to be taken out of the READ cards
+   instead. Unread keeps the crisp white card and gains a hairline and a
+   soft shadow; read is greyed and flat. The direction differs by theme,
+   the meaning does not: the unread row is always the present one. */
+[data-theme="light"] .rail .xrAlert[data-unread="true"] {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  box-shadow: var(--glass-shadow-soft);
+}
+
+[data-theme="light"] .rail .xrAlert:not([data-unread]) {
+  background: var(--frost-fill-read);
+  border: 1px solid transparent;
+  box-shadow: none;
+}
+
+/* The drawer's own ink. See --rail-ink-dim: the page tokens are read
+   against near-black and the bottom of this panel is not. */
+[data-theme="dark"] .rail .xrAlertWhen,
+[data-theme="dark"] .rail .xrAlertPlace,
+[data-theme="dark"] .rail .xrAlertSay,
+[data-theme="dark"] .rail .xrSummarySay,
+[data-theme="dark"] .rail .railTally { color: var(--rail-ink-dim); }
+
+[data-theme="dark"] .rail .xrAlertTime,
+[data-theme="dark"] .rail .xrSummaryMeta { color: var(--rail-ink-mute); }
+
+/* Esri ships one grey canvas in both themes, so the map was the largest
+   grey object on a board that had just gone navy. */
+/* The tile-pane filter is GONE (2026-12-11). It existed to turn a grey
+   raster basemap purple; the basemap is a vector style now and paints
+   its own land, water, borders and labels from tokens. Left in place it
+   filtered the GL canvas as well, so every colour was tinted twice. */
+
+/* The place chip floats on the map, outside the rail, so it kept the page's
+   light tokens and was the one white object left on a near-black board. It
+   is a thing ON the map, so it takes the map's own glass, like the popover. */
+.mapChip {
+  background: var(--map-glass);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--map-glass-stroke);
+  color: var(--map-ink);
+}
+
+/* The flag rides in the place chip, which is the one unambiguous place for
+   it: every reading on this board is Uganda. */
+.mapChip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.mapChipFlag {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 12px;
+  border-radius: 2px;
+  object-fit: cover;
+  /* The map is tinted near-black, so an untouched flag was the brightest
+     object on the board. Seating it back without washing the colour out. */
+  opacity: 0.92;
+}
+
+/* ---- The header lockup --------------------------------------------------
+   The Xylem Lab mark beside the product name. The mark is decorative here
+   because the name is right next to it in text, so it takes an empty alt
+   rather than repeating "Xylem Lab" to a screen reader. */
+
+.topLockup {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.topMarkLogo {
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+/* ---- The language mark carries its flag ---------------------------------
+   The flag fills the circle and the code sits over its foot on a scrim, so
+   the mark is legible whether you read the flag or the letters. Both files
+   are local (img/flags), never a CDN: this tool is used on Karamoja
+   connections and a flag that arrives late is a flag that never arrives. */
+
+.xrLang {
+  overflow: hidden;
+  padding: 0;
+}
+
+.xrLangFlag {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* An unpicked language sits back; picking it brings the colour up. */
+  filter: saturate(0.55) brightness(0.72);
+  transition: filter var(--dur-quick) var(--ease);
+}
+
+.xrLang[aria-pressed="true"] .xrLangFlag { filter: none; }
+
+/* No code letters over a flag: fitting them on a 36px circle needs the 10px
+   dense tier, which X6 keeps for column heads, and a 10px label is what
+   makes a panel read as unusably small. The flag carries it, and the name
+   is on the button's aria-label and written out beside the dots. */
+
+/* The flag is inset: 0 over the button, so it paints across the 1px border
+   that used to show which language was picked, leaving saturation as the
+   only cue. A box-shadow ring is not clipped by the button's own
+   overflow: hidden, so the mark keeps a real selected state. */
+.xrLang[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px var(--primary-mark);
+  border-color: transparent;
+}
+
+/* A language with no text for this reading. It still reads as a flag, so
+   the operator can see which languages exist, but it cannot be picked. */
+.xrLang[disabled] {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.xrLang[disabled] .xrLangFlag { filter: grayscale(1) brightness(0.8); }
+
+/* ---- The aura follows the Karamoja day ----------------------------------
+   My Workspace calls this "the shift's light" and switches it on a data-aura
+   attribute. The same idea earns its place here for a different reason: this
+   is a broadcast tool read in Moroto, and a presenter opening it at six in
+   the morning and at eight at night should not get the same light. The hour
+   is Karamoja's (EAT), never the laptop's, because the board is about there
+   and not about wherever it happens to be open.
+
+   The pairs are My Workspace's, minus --violet, which this palette does not
+   carry: dusk borrows --warning for the low sun instead. */
+
+[data-theme="dark"] .rail[data-aura="dawn"] { --aura-lift: 50%; --aura-str: 0.78; }
+
+[data-theme="dark"] .rail[data-aura="day"] { --aura-lift: 44%; --aura-str: 1; }
+
+[data-theme="dark"] .rail[data-aura="dusk"] { --aura-lift: 54%; --aura-str: 0.86; }
+
+[data-theme="dark"] .rail[data-aura="night"] { --aura-lift: 66%; --aura-str: 0.58; }
+
+/* The National Geographic frame beside the Xylem mark. It is a partner's
+   trademark, so it is not restyled to match the board: no tint, no filter,
+   no recolour. It only gets a height, and the ratio does the rest. */
+.topMarkNg {
+  flex: 0 0 auto;
+  width: auto;
+  height: 20px;
+  object-fit: contain;
+}
+
+/* ---- The popover's single glyph -----------------------------------------
+   It stands where the rows' three tiles used to, so the header keeps the
+   left edge the rows read against. .popHead is a space-between row, so the
+   titles have to grow or the close button would float into the middle. */
+
+.popGlyph {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+}
+
+/* Empty since the header's glyph went (2026-12-11): without this the span
+   still eats one gap and the district's name sits off the left edge its
+   own rows read against. */
+.popGlyph:empty { display: none; }
+
+.popHead .popTitles { flex: 1 1 auto; }
+
+/* ---- The pin's categories ------------------------------------------------
+   One glyph per standing reading. They sit tight together so the cluster
+   still reads as ONE pin for one district rather than as several pins that
+   happen to touch. */
+
+.xrPinCats {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+}
+
+/* The overflow mark past the third glyph. It takes the pin's own ink rather
+   than a status colour: it counts readings, it does not rate them. */
+.xrPinRest {
+  padding-left: 1px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--map-ink-dim);
+}
+
+/* ---- A district's pins --------------------------------------------------
+   The group is a zero-size anchor at the district's centroid; each pin
+   places itself from it with --dx / --dy, so Leaflet still positions one
+   marker per district while the reader sees one circle per reading. */
+
+.xrPinGroup {
+  position: relative;
+  display: block;
+  width: 0;
+  height: 0;
+}
+
+/* ---- The headline keeps its line ----------------------------------------
+   With the date moved to the meta line the marks are near enough a fixed
+   width, so the pill holds the top right and the headline wraps beneath it
+   instead of the two swapping arrangement row by row. The 10ch basis is a
+   floor, not a target: it only bites if a row ever gets narrower than about
+   190px, where the pill would start squeezing the headline again. */
+
+.xrAlertTop { align-items: flex-start; }
+.xrAlertLine { flex: 1 1 10ch; }
+
+/* ---- Map zoom: a drag from bottom to top --------------------------------
+   2026-12-11, Pradeep: "the zoom in and out is too hard on the maps, too
+   much stress and had to zoom in too many times". The wheel is a repeated
+   gesture, so crossing three zoom levels meant a dozen of them. A slider
+   crosses the whole range in one drag, and the two steppers give a single
+   level for the times you want exactly one.
+
+   It floats over the map, so it takes the popover's shell: --radius-surface
+   and --shadow-popover. The steppers are ordinary Ghost sm buttons, which
+   already carry the micro tier and its 44x44 boundary, so nothing here
+   restyles them. */
+
+.mapZoom {
+  position: absolute;
+  right: var(--space-4);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 420;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-surface);
+  box-shadow: var(--shadow-popover);
+}
+
+
+/* ---- Broadcast history ------------------------------------------------
+   A right drawer over the board, not a second tab in the rail: what has
+   gone out is a record you consult, while the rail is where you work.
+
+   It moves on --ease-drawer, the one easing every sliding panel uses. */
+
+.hist[hidden],
+.histScrim[hidden] { display: none; }
+
+.histScrim {
+  position: fixed;
+  inset: 0;
+  z-index: 540;
+  background: var(--sheet-scrim);
+  opacity: 0;
+  transition: opacity var(--dur-drawer) var(--ease);
+}
+
+.histScrim[data-on="true"] { opacity: 1; }
+
+.hist {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 560;
+  display: flex;
+  flex-direction: column;
+  width: min(400px, 92vw);
+  background: var(--bg-elevated);
+  border-left: 1px solid var(--border);
+  box-shadow: var(--shadow-popover);
+  transform: translateX(100%);
+  transition: transform var(--dur-drawer) var(--ease-drawer);
+}
+
+.hist[data-on="true"] { transform: translateX(0); }
+
+@media (prefers-reduced-motion: reduce) {
+  .hist,
+  .histScrim { transition: none; }
+}
+
+.histHead {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border);
+}
+
+.histTitle {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.histBody {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: var(--space-4);
+}
+
+.histNone {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-read-sm);
+  color: var(--text-muted);
+}
+
+/* ---- A card leaving the queue -----------------------------------------
+   Answering Yes slides the card out to the right and closes the gap it
+   leaves, so the rows beneath rise into it rather than jumping. Height and
+   margin animate alongside the slide: without them the list would snap
+   shut the instant the record is written. */
+
+.xrAlert[data-leaving="true"] {
+  overflow: hidden;
+  height: var(--leaveH);
+  transform: translateX(0);
+  opacity: 1;
+  animation: none;
+  transition:
+    transform var(--dur-settle) var(--ease-drawer),
+    opacity var(--dur-fluid) var(--ease),
+    height var(--dur-settle) var(--ease) 80ms,
+    margin var(--dur-settle) var(--ease) 80ms,
+    padding var(--dur-settle) var(--ease) 80ms;
+}
+
+.alertList .xrAlert[data-leaving="true"] {
+  transform: translateX(110%);
+  opacity: 0;
+  height: 0;
+  margin-top: 0;
+  margin-bottom: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xrAlert[data-leaving="true"] { transition: none; }
+}
+
+/* ---- The row's own question -------------------------------------------
+   "Broadcast?" with Yes / No beside it. It sits on the row because the row
+   is where the operator is looking when they get back from WhatsApp. */
+
+.xrAlertAsk {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.xrAlertAskWord {
+  font-size: var(--text-sm);
+  line-height: var(--leading-read-sm);
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.railHeadActs {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* The Where caption's second line: which KIND of reading this is, measured
+   locally or stated for the region. It is the one thing the tile adds that
+   the row above it does not already say (2026-12-12). */
+.xrPlaceNote {
+  display: block;
+  margin-top: 4px;
+  font-size: var(--text-sm);
+  line-height: var(--leading-read-sm);
+  color: var(--text-muted);
+}
+
+/* ---- The no-reading note, the collapsed count, and the cluster ----------
+   All three answer the same question at a glance instead of on a click:
+   what is under this circle. (2026-12-13) */
+
+/* A district with no readings: its name, and no circle under it. */
+.xrPinGroup--quiet .xrPinName {
+  color: var(--text-muted);
+}
+
+/* How many readings the collapsed circle is standing in for. Round, because
+   it is a count: the one shape the system reserves for counts and people. */
+.xrPinCount {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  margin-left: 9px;
+  margin-top: -22px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  /* xr-pill: a count badge, the one place --radius-full belongs */
+  border-radius: var(--radius-full);
+  background: var(--bg-elevated);
+  border: 1px solid var(--map-glass-stroke);
+  color: var(--text-primary);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+/* The cluster circle (restyled 2026-12-13). The first pass was a flat
+   --bg-elevated disc with a number in it, which read as one more pin that
+   had lost its glyph. A cluster is a STACK, so it is drawn as one: the same
+   glass body as every other pin, so the map keeps one material, two faint
+   rings spreading behind it for the districts underneath, and 44px rather
+   than 36 because it stands for more than one thing and is the one target
+   on the map you are meant to find before you can read anything.
+
+   It is still deliberately NOT severity-filled. A filled circle is a
+   reading, and this is a lid over several; the tone rides the ring and the
+   halo, which says "something serious is under here" without claiming to
+   be the thing itself. */
+.xrCluster {
+  --cl-ink: var(--lvl-unstated);
+  width: 44px;
+  height: 44px;
+  box-shadow:
+    0 0 0 5px color-mix(in srgb, var(--cl-ink) 20%, transparent),
+    0 0 0 10px color-mix(in srgb, var(--cl-ink) 8%, transparent),
+    var(--shadow-popover);
+}
+
+.xrCluster[data-tone="moderate"] { --cl-ink: var(--lvl-moderate); }
+.xrCluster[data-tone="warning"]  { --cl-ink: var(--lvl-warning); }
+.xrCluster[data-tone="mild"]     { --cl-ink: var(--lvl-mild); }
+.xrCluster[data-tone="normal"]   { --cl-ink: var(--lvl-normal); }
+.xrCluster[data-tone="info"]     { --cl-ink: var(--lvl-info); }
+.xrCluster[data-tone="unstated"] { --cl-ink: var(--lvl-unstated); }
+
+.xrCluster:hover {
+  box-shadow:
+    0 0 0 6px color-mix(in srgb, var(--cl-ink) 28%, transparent),
+    0 0 0 12px color-mix(in srgb, var(--cl-ink) 12%, transparent),
+    var(--shadow-popover);
+}
+
+.xrClusterN {
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+}
+
+/* ---- New, and unread ---------------------------------------------------
+   Two marks that are cleared by different things, so they are drawn as
+   different things: a tag that says what the READING is, and a dot that
+   says what the READER has not done. See isNew() / markRead() in board.js. */
+
+/* The dot sits at the row's far right, after the date. 8px, no border, no
+   count: it is not a number, it is a "you have not opened this". */
+.xrUnread {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  margin-left: 8px;
+  /* xr-pill: an unread dot, round because it is a mark and not a control */
+  border-radius: var(--radius-full);
+  background: var(--unread-dot);
+}
+
+/* The dot stays the BRIGHT brand yellow in light too, and earns its edge
+   from a ring rather than from being darkened (2026-12-13, Pradeep: "a
+   brighter yellow, like a solid bright yellow, not this dull yellow").
+   The brand gold is 1.51:1 on white, so a bare dot is a pale smudge; the
+   ring gives it the 3:1 boundary that the fill itself cannot hold, and
+   the dot keeps the colour. Dark needs none: the same yellow is 10:1
+   there. */
+[data-theme="light"] .xrUnread {
+  background: var(--base-natgeo-gold);
+  box-shadow: 0 0 0 1px var(--unread-dot-ring);
+}
+
+/* Butter behind ordinary primary text. Never yellow TEXT: it cannot hold
+   4.5:1 at this size, and amber on this board already means a warning. */
+[data-ds="v1"] .dsChip[data-tone="new"] {
+  background: var(--new-soft);
+  color: var(--text-primary);
+}
+
+.xrAlertPlace .dsChip[data-tone="new"] {
+  margin-left: 8px;
+  vertical-align: baseline;
+}

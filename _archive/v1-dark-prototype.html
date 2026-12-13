@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Short Rains Desk — Kenya, Oct–Dec 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,300;6..72,400;6..72,500&display=swap">
+<style>
+/* ──────────────────────────────────────────────────────────────
+   SHORT RAINS DESK — design tokens
+   Layout: three columns. Rundown (prepare) · Air (perform) · Desk (check).
+   Committed dark: this is read in a studio, often at 5am, for five minutes.
+   Hue carries DIRECTION of the anomaly; the arrow carries whether it helps
+   or harms; the four bars carry severity. These are three different things and
+   collapsing them is exactly the mistake presenters make. Kenya this season is
+   wet everywhere, but wet is a disaster in the lake basin and a gift in the
+   south-east. Blue = more water, amber = less. Red is reserved for ON AIR.
+   ────────────────────────────────────────────────────────────── */
+:root{
+  --ink:#0A0E11; --panel:#10161A; --raised:#182127; --raised-2:#1F2A31;
+  --line:rgba(232,237,239,.09); --line-2:rgba(232,237,239,.16);
+  --text:#E9EEF0; --text-2:#9FB0B8; --text-3:#6B7C85;
+
+  --wet:#5BB0E0; --wet-dim:rgba(91,176,224,.16);
+  --dry:#E0953F; --dry-dim:rgba(224,149,63,.16);
+  --mixed:#8FB9A8;
+  --air:#FF4438; --air-dim:rgba(255,68,56,.14);
+
+  --ui:'Archivo','Helvetica Neue',Helvetica,Arial,sans-serif;
+  --read:'Newsreader',Georgia,'Times New Roman',serif;
+
+  /* the read-aloud tier: far bigger than normal body, this is the whole point */
+  --air-size:clamp(25px,2.35vw,34px);
+  --air-leading:1.52;
+
+  --r:10px; --r-sm:6px;
+  --ease:cubic-bezier(.22,.9,.32,1);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; background:var(--ink); color:var(--text);
+  font-family:var(--ui); font-size:14px; line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{
+  /* ambient signal wash behind everything; breathes slowly */
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+  background:
+    radial-gradient(900px 540px at 62% -10%, rgba(91,176,224,.11), transparent 70%),
+    radial-gradient(700px 420px at 8% 110%, rgba(224,149,63,.06), transparent 70%);
+  animation:breathe 14s var(--ease) infinite;
+}
+@keyframes breathe{0%,100%{opacity:.75}50%{opacity:1}}
+
+/* ── chrome ─────────────────────────────────────────────── */
+.top{
+  position:relative; z-index:2; display:flex; align-items:center; gap:18px;
+  padding:0 22px; height:58px; border-bottom:1px solid var(--line);
+  background:rgba(10,14,17,.86); backdrop-filter:blur(14px);
+}
+.brand{display:flex; align-items:baseline; gap:10px; min-width:0}
+.brand b{font-weight:700; font-size:15px; letter-spacing:-.01em}
+.brand span{color:var(--text-3); font-size:12px; white-space:nowrap}
+.spacer{flex:1}
+.pill{
+  display:inline-flex; align-items:center; gap:7px; height:28px; padding:0 11px;
+  border:1px solid var(--line-2); border-radius:999px; font-size:12px; color:var(--text-2);
+  white-space:nowrap;
+}
+.live{border-color:rgba(255,68,56,.5); color:#FFC9C4; background:var(--air-dim)}
+.live i{width:7px;height:7px;border-radius:50%;background:var(--air);animation:blip 1.9s var(--ease) infinite}
+@keyframes blip{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(255,68,56,.45)}50%{opacity:.55;box-shadow:0 0 0 6px rgba(255,68,56,0)}}
+
+.modes{display:flex; gap:2px; background:var(--raised); padding:3px; border-radius:999px}
+.modes button{
+  font:inherit; font-size:12.5px; font-weight:500; color:var(--text-2);
+  background:transparent; border:0; border-radius:999px; padding:6px 14px; cursor:pointer;
+  transition:color .25s var(--ease), background .25s var(--ease);
+}
+.modes button[aria-pressed="true"]{background:var(--raised-2); color:var(--text)}
+
+/* ── frame ──────────────────────────────────────────────── */
+.frame{
+  position:relative; z-index:1; display:grid; gap:1px;
+  grid-template-columns:316px minmax(0,1fr) 300px;
+  background:var(--line); height:calc(100% - 58px);
+}
+.col{background:var(--ink); overflow-y:auto; min-width:0}
+.col::-webkit-scrollbar{width:9px}
+.col::-webkit-scrollbar-thumb{background:var(--raised-2); border-radius:9px}
+
+.ch{
+  position:sticky; top:0; z-index:3; display:flex; align-items:center; justify-content:space-between;
+  gap:10px; padding:14px 18px 10px; background:linear-gradient(var(--ink) 72%, transparent);
+}
+.ch h2{margin:0; font-size:11px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; color:var(--text-3)}
+.ch em{font-style:normal; font-size:11px; color:var(--text-3)}
+
+/* ── rundown (left) ─────────────────────────────────────── */
+.zones{padding:0 12px 24px; display:flex; flex-direction:column; gap:6px}
+.zone{
+  position:relative; width:100%; text-align:left; font:inherit; color:inherit;
+  background:var(--panel); border:1px solid transparent; border-radius:var(--r);
+  padding:13px 14px 13px 17px; cursor:pointer; overflow:hidden;
+  transition:background .3s var(--ease), border-color .3s var(--ease), transform .3s var(--ease);
+}
+.zone:hover{background:var(--raised); transform:translateX(2px)}
+.zone::before{
+  content:""; position:absolute; left:0; top:0; bottom:0; width:3px;
+  background:var(--zc,var(--text-3)); opacity:.5; transition:opacity .3s var(--ease), width .3s var(--ease);
+}
+.zone[aria-current="true"]{background:var(--raised); border-color:var(--line-2)}
+.zone[aria-current="true"]::before{opacity:1; width:4px}
+.zone .zt{display:flex; align-items:flex-start; justify-content:space-between; gap:10px}
+.zone h3{margin:0; font-size:13.5px; font-weight:600; letter-spacing:-.005em; line-height:1.3}
+.zone .why{margin:7px 0 0; font-size:12.5px; color:var(--text-2); line-height:1.45}
+.lvl{display:flex; align-items:flex-end; gap:2px; height:14px; flex:0 0 auto; padding-top:2px}
+.lvl i{width:3px; background:var(--line-2); border-radius:1px}
+.lvl i:nth-child(1){height:5px}.lvl i:nth-child(2){height:8px}.lvl i:nth-child(3){height:11px}.lvl i:nth-child(4){height:14px}
+.lvl i.on{background:var(--zc)}
+.zmeta{display:flex; gap:7px; align-items:center; margin-top:10px; flex-wrap:wrap}
+.tag{font-size:10.5px; letter-spacing:.07em; text-transform:uppercase; font-weight:600; color:var(--zc); background:var(--zd); padding:3px 7px; border-radius:var(--r-sm)}
+.secs{font-size:11.5px; color:var(--text-3)}
+
+/* ── air (centre) ───────────────────────────────────────── */
+.air{padding:8px 34px 56px; max-width:860px; margin:0 auto}
+.airhead{display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin:6px 0 20px}
+.airhead h1{margin:0; font-size:18px; font-weight:600; letter-spacing:-.01em}
+.dirchip{display:inline-flex; align-items:center; gap:7px; font-size:12px; color:var(--zc); background:var(--zd); border-radius:999px; padding:5px 11px; font-weight:500}
+.dirchip svg{display:block}
+
+.card{
+  position:relative; background:var(--panel); border:1px solid var(--line);
+  border-radius:16px; padding:34px 36px 26px; overflow:hidden;
+}
+.card::after{
+  content:""; position:absolute; inset:-1px -1px auto -1px; height:2px;
+  background:linear-gradient(90deg,transparent, var(--zc), transparent); opacity:.6;
+}
+.script{font-family:var(--read); font-size:var(--air-size); line-height:var(--air-leading); font-weight:300; letter-spacing:-.004em; margin:0}
+.script p{margin:0 0 .72em}
+.script p:last-child{margin-bottom:0}
+.line{opacity:0; transform:translateY(9px); animation:rise .62s var(--ease) forwards}
+@keyframes rise{to{opacity:1; transform:none}}
+
+/* a number you must not misread */
+.num{
+  font-family:var(--ui); font-weight:600; font-variant-numeric:tabular-nums;
+  font-size:.82em; color:var(--text); background:var(--raised-2);
+  border-radius:5px; padding:.08em .34em; white-space:nowrap;
+}
+/* a term the glossary defines */
+.term{
+  color:inherit; border-bottom:1px dashed var(--line-2); cursor:help;
+  transition:border-color .25s var(--ease), color .25s var(--ease);
+}
+.term:hover,.term.hot{color:var(--zc); border-bottom-color:var(--zc)}
+
+.caveat{
+  display:flex; gap:11px; margin-top:26px; padding:13px 15px;
+  background:var(--raised); border-left:2px solid var(--dry); border-radius:var(--r-sm);
+  font-size:12.5px; color:var(--text-2); line-height:1.5;
+}
+.caveat b{color:var(--text); font-weight:600}
+
+.bar{display:flex; align-items:center; gap:10px; margin-top:22px; flex-wrap:wrap}
+.btn{
+  font:inherit; font-size:13px; font-weight:500; color:var(--text);
+  background:var(--raised); border:1px solid var(--line-2); border-radius:8px;
+  padding:9px 15px; cursor:pointer;
+  transition:background .25s var(--ease), border-color .25s var(--ease), transform .18s var(--ease);
+}
+.btn:hover{background:var(--raised-2); border-color:var(--text-3)}
+.btn:active{transform:translateY(1px)}
+.btn[aria-pressed="true"]{background:var(--zd); border-color:var(--zc); color:var(--zc)}
+.btn[disabled]{opacity:.42; cursor:not-allowed}
+.btn.primary{background:var(--zc); border-color:var(--zc); color:#071015; font-weight:600}
+.btn.primary:hover{filter:brightness(1.08)}
+
+.readout{display:flex; align-items:center; gap:9px; margin-left:auto; font-size:12px; color:var(--text-3)}
+.meter{width:84px; height:3px; background:var(--raised-2); border-radius:3px; overflow:hidden}
+.meter i{display:block; height:100%; width:0; background:var(--zc); transition:width .7s var(--ease)}
+
+/* actions list */
+.acts{margin-top:28px}
+.acts h4{margin:0 0 11px; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--text-3); font-weight:600}
+.act{
+  display:flex; gap:13px; padding:14px 16px; background:var(--panel);
+  border:1px solid var(--line); border-radius:var(--r); margin-bottom:7px;
+  opacity:0; transform:translateY(8px); animation:rise .6s var(--ease) forwards;
+  transition:border-color .25s var(--ease), background .25s var(--ease);
+}
+.act:hover{border-color:var(--line-2); background:var(--raised)}
+.act .n{font-variant-numeric:tabular-nums; font-size:11.5px; color:var(--zc); font-weight:600; padding-top:2px; flex:0 0 auto}
+.act p{margin:0; font-size:13.5px; line-height:1.5; color:var(--text)}
+.act .src{display:inline-block; margin-left:7px; font-size:10.5px; color:var(--text-3); border:1px solid var(--line-2); border-radius:4px; padding:1px 5px; vertical-align:1px}
+
+/* rundown mode: all segments at once */
+.list{display:none; flex-direction:column}
+body[data-mode="rundown"] .list{display:flex}
+body[data-mode="rundown"] .card,
+body[data-mode="rundown"] .bar,
+body[data-mode="rundown"] .caveat{display:none}
+.lrow{
+  display:grid; grid-template-columns:54px 1fr; gap:16px; padding:17px 4px;
+  border-bottom:1px solid var(--line); align-items:start;
+}
+.lrow:last-child{border-bottom:0}
+.lrow .t{font-variant-numeric:tabular-nums; font-size:12px; color:var(--text-3); padding-top:5px}
+.lrow .s{font-family:var(--read); font-size:17px; line-height:1.55; font-weight:300; color:var(--text)}
+
+/* ── desk (right) ───────────────────────────────────────── */
+.desk{padding:0 16px 30px; display:flex; flex-direction:column; gap:9px}
+.stat{background:var(--panel); border:1px solid var(--line); border-radius:var(--r); padding:12px 14px}
+.stat .k{font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--text-3); font-weight:600}
+.stat .v{font-size:21px; font-weight:700; letter-spacing:-.02em; font-variant-numeric:tabular-nums; margin-top:4px}
+.stat .n{font-size:11.5px; color:var(--text-3); margin-top:3px; line-height:1.4}
+
+.season{background:var(--panel); border:1px solid var(--line); border-radius:var(--r); padding:13px 14px 15px}
+.season .k{font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--text-3); font-weight:600; margin-bottom:11px}
+.months{display:grid; grid-template-columns:repeat(5,1fr); gap:3px; font-size:10px; color:var(--text-3); text-align:center}
+.months span{padding-bottom:5px}
+.band{display:grid; grid-template-columns:repeat(5,1fr); gap:3px; margin-bottom:4px}
+.band i{height:16px; border-radius:3px; background:var(--raised-2); position:relative}
+.band i.w{background:linear-gradient(180deg,rgba(91,176,224,.85),rgba(91,176,224,.45))}
+.band i.c{background:rgba(143,185,168,.4)}
+.band i.now{outline:1.5px solid var(--text); outline-offset:1px}
+.bl{font-size:10.5px; color:var(--text-3); margin:7px 0 0}
+
+.gloss{background:var(--panel); border:1px solid var(--line); border-radius:var(--r); padding:5px 0}
+.gi{padding:11px 14px; border-bottom:1px solid var(--line); transition:background .3s var(--ease)}
+.gi:last-child{border-bottom:0}
+.gi.hot{background:var(--zd)}
+.gi dt{font-size:12.5px; font-weight:600; margin:0 0 3px}
+.gi dd{margin:0; font-size:12px; color:var(--text-2); line-height:1.5}
+
+footer{padding:16px 18px 0; font-size:11px; color:var(--text-3); line-height:1.6; border-top:1px solid var(--line); margin:14px 16px 0}
+footer a{color:var(--text-2)}
+
+/* ── responsive ─────────────────────────────────────────── */
+@media (max-width:1180px){
+  .frame{grid-template-columns:270px minmax(0,1fr)}
+  .col.deskcol{display:none}
+}
+@media (max-width:860px){
+  .frame{grid-template-columns:1fr; height:auto}
+  .col{overflow:visible}
+  .col.rundowncol{border-bottom:1px solid var(--line)}
+  .zones{flex-direction:row; overflow-x:auto; padding-bottom:14px}
+  .zone{min-width:235px}
+  .air{padding:8px 18px 44px}
+  .card{padding:24px 20px 20px; border-radius:12px}
+  :root{--air-size:23px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important; transition:none!important}
+  .line,.act{opacity:1!important; transform:none!important}
+}
+</style>
+</head>
+<body data-mode="air">
+
+<div class="top">
+  <div class="brand"><b>Short Rains Desk</b> <span>Kenya · October–December 2026</span></div>
+  <div class="spacer"></div>
+  <span class="pill" title="Source data pulled by the SERVIR platform">Data 20 Nov 2026</span>
+  <div class="modes" role="group" aria-label="View">
+    <button id="mAir" aria-pressed="true">On air</button>
+    <button id="mRun" aria-pressed="false">Rundown</button>
+  </div>
+  <span class="pill live"><i></i> ON AIR</span>
+</div>
+
+<div class="frame">
+
+  <!-- RUNDOWN -->
+  <div class="col rundowncol">
+    <div class="ch"><h2>Zones</h2><em id="zcount"></em></div>
+    <div class="zones" id="zones"></div>
+  </div>
+
+  <!-- AIR -->
+  <div class="col">
+    <div class="air">
+      <div class="airhead">
+        <h1 id="zname"></h1>
+        <span class="dirchip" id="dir"></span>
+      </div>
+
+      <div class="card">
+        <div class="script" id="script"></div>
+        <div class="caveat">
+          <span>⚠</span>
+          <span><b>Say this if asked.</b> This is what past El Niño years like this one — 1997, 2015 and 2023 — did in this area. It is not an official forecast. The Kenya Meteorological Department has not published its October–December outlook in this evidence base.</span>
+        </div>
+      </div>
+
+      <div class="bar">
+        <button class="btn" id="vFull" aria-pressed="true">Full read</button>
+        <button class="btn" id="vShort" aria-pressed="false">Thirty seconds</button>
+        <button class="btn" id="vKis" disabled title="A machine translation would go on air unchecked. A presenter translates this themselves.">Kiswahili — needs a speaker</button>
+        <div class="readout"><span id="rt"></span><span class="meter"><i id="meter"></i></span></div>
+      </div>
+
+      <div class="list" id="list"></div>
+
+      <div class="acts">
+        <h4>What to tell them to do</h4>
+        <div id="acts"></div>
+      </div>
+
+      <footer>
+        Generated from the SERVIR Global Risk Platform evidence pack for Kenya, zone ratings and interventions of 20 Nov 2026 ·
+        <a href="https://bensonkenduiywo.github.io/EA_OND/#kenya" target="_blank" rel="noopener">source page</a> ·
+        Prototype. Scripts are drafted from the zone data and still need a human read before air.
+      </footer>
+    </div>
+  </div>
+
+  <!-- DESK -->
+  <div class="col deskcol">
+    <div class="ch"><h2>On the desk</h2></div>
+    <div class="desk">
+      <div class="stat"><div class="k">ENSO alert</div><div class="v" style="font-size:16px">El Niño Advisory</div><div class="n">NOAA CPC, 12 Nov 2026 · next 10 Dec</div></div>
+      <div class="stat"><div class="k">Niño-3.4</div><div class="v">+2.5 °C</div><div class="n">Strong to very strong through Jan–Mar 2027</div></div>
+      <div class="stat"><div class="k">Indian Ocean Dipole</div><div class="v" style="font-size:16px">Positive</div><div class="n">Through Dec 2026, neutral from Jan</div></div>
+
+      <div class="season">
+        <div class="k">The season</div>
+        <div class="band">
+          <i class="w"></i><i class="w now"></i><i class="w"></i><i></i><i></i>
+        </div>
+        <div class="band">
+          <i class="c"></i><i class="c"></i><i></i><i class="c"></i><i class="c"></i>
+        </div>
+        <div class="months"><span>Oct</span><span>Nov</span><span>Dec</span><span>Jan</span><span>Feb</span></div>
+        <p class="bl">Top: the short rains. Bottom: short-rains maize — planting, then harvest. Outlined block is now.</p>
+      </div>
+
+      <div class="ch" style="padding:16px 2px 6px"><h2>Words you may be asked</h2></div>
+      <div class="gloss" id="gloss"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* Kenya zone data, transcribed from the SERVIR EA_OND Kenya page (20 Nov 2026). */
+const WET='var(--wet)', DRY='var(--dry)', MIX='var(--mixed)';
+const ZONES=[
+ {id:'lake', name:'Lake Victoria basin', level:4, says:'More rain than usual', good:false, c:WET, d:'var(--wet-dim)',
+  tag:'Act now', why:'Flood risk dominates. Short-rains planting and early growth.',
+  full:[
+   'There is a confirmed El Niño, and this one is strong.',
+   'In years like this one — [[1997]], [[2015]] and [[2023]] — our <t>short rains</t> came heavier than usual.',
+   'The <t>met service</t> expects <t>above-average</t> rain across most counties through November and December.',
+   'Here in the lake basin that means flooding is the main danger, along the Nzoia at Budalang\'i and the Nyando in the Kano plains.',
+   'If your land floods, hold back. Do not plant yet, and keep seed aside so you can plant again once the water goes down.',
+   'Boats, shelter kits and water treatment are being moved in before the December peak.'],
+  short:[
+   'A strong El Niño is confirmed, and <t>above-average</t> rain is expected through December.',
+   'In the lake basin the danger is flooding — the Nzoia at Budalang\'i, the Nyando in the Kano plains.',
+   'Do not plant in the flood plains yet. Keep seed back for replanting after the water goes down.'],
+  acts:[
+   ['Pre-position boats, shelter kits and water treatment in Budalang\'i, Nyando and the Kano plains before the December peak.','U1'],
+   ['Advise farmers to delay planting in flood plains, and supply seed for replanting after waters recede.','G1']]},
+
+ {id:'coast', name:'Coast & lower Tana', level:4, says:'More rain, helpful and dangerous', good:null, c:WET, d:'var(--wet-dim)',
+  tag:'Act now', why:'Gains, but with flood risk. Short-rains planting and early growth.',
+  full:[
+   'A strong El Niño is confirmed, and with it a positive <t>Indian Ocean Dipole</t>.',
+   'For the coast, that pairing has usually brought more rain than normal — good for crops, but dangerous along the river.',
+   'Watch the Tana. River levels and dam releases are being monitored, and the lower Tana villages should know their evacuation route now, not later.',
+   'Standing water brings <t>Rift Valley fever</t>. Vaccinate your livestock before the flooding, not after.'],
+  short:[
+   'More rain than normal is expected on the coast. Good for crops, dangerous along the Tana.',
+   'Lower Tana villages: know your evacuation route now.',
+   'Vaccinate livestock against <t>Rift Valley fever</t> before the flooding starts.'],
+  acts:[
+   ['Monitor Tana River levels and dam releases; prepare evacuation and relief for lower Tana villages.','U1'],
+   ['Vaccinate livestock against Rift Valley fever before flooding.','G1']]},
+
+ {id:'north', name:'Northern & north-eastern pastoral', level:4, says:'More rain, mostly welcome', good:null, c:MIX, d:'rgba(143,185,168,.14)',
+  tag:'Act now', why:'Gains with flood risk. Mainly pastoral, little rain-fed cropping.',
+  full:[
+   'For the northern and north-eastern rangelands, this El Niño should bring rain, and rain here is mostly welcome.',
+   'But water that stands brings <t>Rift Valley fever</t> into the herds. Vaccinate before the flooding, and ask your veterinary officer for supplies now while roads are open.',
+   'Water points and boreholes are being repaired, and feed and water treatment are being stocked for areas that floods will cut off.'],
+  short:[
+   'Rain is coming to the rangelands, and that is mostly good news.',
+   'Standing water brings <t>Rift Valley fever</t>. Vaccinate your herds before the flooding.',
+   'Stock up now — floods will cut some roads.'],
+  acts:[
+   ['Vaccinate livestock against Rift Valley fever and pre-position veterinary supplies.','G1'],
+   ['Rehabilitate water points and boreholes, and stock feed and water treatment for flood-cut areas.','G1']]},
+
+ {id:'maize', name:'Western & Rift Valley maize basket', level:3, says:'More rain, at harvest time', good:false, c:DRY, d:'var(--dry-dim)',
+  tag:'Prepare', why:'Harvest-time losses. Long-rains maize harvest and post-harvest.',
+  full:[
+   'In the maize basket the problem is not the crop. It is the timing.',
+   'The long-rains maize is coming out of the field exactly as the heavy rain arrives, and wet maize rots.',
+   'Get the harvest in and dried early. If you can reach a dryer or hermetic storage, use it — the <t>cereals board</t> and county reserves are buying early this year.',
+   'And keep the roads to the stores passable. Maize that cannot reach a store is maize you lose.'],
+  short:[
+   'The maize is coming out of the field just as the heavy rain arrives. Wet maize rots.',
+   'Harvest early, dry it properly, and get it into storage.',
+   'The cereals board and county reserves are buying early this year.'],
+  acts:[
+   ['Buy and store the long-rains maize harvest early (NCPB, county reserves); fund drying and hermetic storage to cut wet-harvest losses.','G1'],
+   ['Keep feeder roads to stores open during heavy rain.','—']]},
+
+ {id:'high', name:'Central & eastern highlands', level:2, says:'Could go either way', good:null, c:MIX, d:'rgba(143,185,168,.14)',
+  tag:'Monitor', why:'Bimodal. Some risk, real uncertainty.',
+  full:[
+   'In the central and eastern highlands we are watching, not warning.',
+   'The season here runs twice a year, and this El Niño could go either way.',
+   'Keep listening for the <t>met service</t> outlook and for the county price reports, and we will tell you as soon as it turns.'],
+  short:[
+   'In the highlands we are watching, not warning. This one could go either way.',
+   'Keep listening — we will tell you as soon as it turns.'],
+  acts:[['Track forecasts, prices and field reports.','—']]},
+
+ {id:'se', name:'South-eastern marginal lands', level:1, says:'More rain, and it helps here', good:true, c:WET, d:'var(--wet-dim)',
+  tag:'Opportunity', why:'Little harm expected. The season may help.',
+  full:[
+   'For the south-eastern marginal lands, this is the rare year where El Niño works in our favour.',
+   'These are usually the dry lands, and this season should bring them more rain than they normally get.',
+   'If you farm here, plan for a better harvest than usual — and if you buy, this is the season to buy surplus and move it to the areas that are short.'],
+  short:[
+   'This is the rare year El Niño helps the dry south-east. Expect a better season than usual.',
+   'If you buy grain, buy the surplus here and move it where it is short.'],
+  acts:[['Use the season to buy surplus and support deficit areas.','—']]}
+];
+
+const GLOSS={
+ 'short rains':'The October to December rainy season in Kenya. The second of the two rainy seasons; the long rains come in March to May.',
+ 'met service':'The Kenya Meteorological Department, the government body that issues the official rainfall forecast.',
+ 'above-average':'More than the usual amount for this time of year, measured against about thirty years of records.',
+ 'Indian Ocean Dipole':'A difference in sea temperature between the two sides of the Indian Ocean. When it is positive, East Africa usually gets more rain.',
+ 'Rift Valley fever':'A disease of cattle, sheep and goats that spreads by mosquitoes after flooding. It can pass to people.',
+ 'cereals board':'The National Cereals and Produce Board, which buys and stores grain on behalf of the government.'
+};
+
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function render(line){
+  // <t>term</t> -> glossary link, [[1997]] -> number chip
+  let h = esc(line);
+  h = h.replace(/&lt;t&gt;(.+?)&lt;\/t&gt;/g, (m,t)=>`<span class="term" data-t="${t.toLowerCase()}">${t}</span>`);
+  h = h.replace(/\[\[(.+?)\]\]/g, (m,n)=>`<span class="num">${n}</span>`);
+  return h;
+}
+const WPM = 150; // measured broadcast pace, words per minute
+function readTime(lines){
+  const w = lines.join(' ').replace(/<[^>]+>|\[\[|\]\]/g,' ').trim().split(/\s+/).length;
+  return Math.round(w / WPM * 60);
+}
+
+let cur = ZONES[0], variant = 'full';
+const $ = s => document.querySelector(s);
+
+function paintZones(){
+  $('#zcount').textContent = ZONES.length + ' zones · worst first';
+  $('#zones').innerHTML = ZONES.map(z=>`
+    <button class="zone" data-id="${z.id}" style="--zc:${z.c};--zd:${z.d}" aria-current="${z.id===cur.id}">
+      <span class="zt">
+        <h3>${z.name}</h3>
+        <span class="lvl">${[1,2,3,4].map(i=>`<i class="${i<=z.level?'on':''}"></i>`).join('')}</span>
+      </span>
+      <p class="why">${z.why}</p>
+      <span class="zmeta"><span class="tag">${z.tag}</span><span class="secs">${readTime(z.full)}s read</span></span>
+    </button>`).join('');
+  document.querySelectorAll('.zone').forEach(b=>b.onclick=()=>{ cur = ZONES.find(z=>z.id===b.dataset.id); paintZones(); paintAir(); });
+}
+
+function paintAir(){
+  document.documentElement.style.setProperty('--zc', cur.c);
+  document.documentElement.style.setProperty('--zd', cur.d);
+  $('#zname').textContent = cur.name;
+
+  const mark = cur.good===true ? 'M3.4 7.2 6 4.6l2.6 2.6'      // helps
+             : cur.good===false ? 'M3.4 4.8 6 7.4l2.6-2.6'       // harms
+             : 'M3.2 6h5.6';                                      // both ways
+  $('#dir').innerHTML = `<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".55"/><path d="${mark}" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg> ${cur.says}`;
+
+  const lines = cur[variant];
+  $('#script').innerHTML = lines.map((l,i)=>
+    `<p class="line" style="animation-delay:${i*105}ms">${render(l)}</p>`).join('');
+
+  $('#list').innerHTML = lines.map((l,i)=>{
+    const upto = readTime(lines.slice(0,i));
+    return `<div class="lrow"><div class="t">${String(Math.floor(upto/60)).padStart(2,'0')}:${String(upto%60).padStart(2,'0')}</div><div class="s">${render(l)}</div></div>`;
+  }).join('');
+
+  const t = readTime(lines);
+  $('#rt').textContent = t + 's at broadcast pace';
+  $('#meter i') && ($('#meter').style.width = Math.min(100, t/60*100) + '%');
+
+  $('#acts').innerHTML = cur.acts.map((a,i)=>
+    `<div class="act" style="animation-delay:${(lines.length*105)+i*90}ms"><span class="n">${String(i+1).padStart(2,'0')}</span><p>${esc(a[0])}${a[1]!=='—'?`<span class="src">${a[1]}</span>`:''}</p></div>`).join('');
+
+  paintGloss();
+}
+
+function paintGloss(){
+  const used = new Set([...document.querySelectorAll('#script .term')].map(e=>e.dataset.t));
+  const keys = Object.keys(GLOSS).sort((a,b)=> (used.has(b.toLowerCase())?1:0)-(used.has(a.toLowerCase())?1:0));
+  $('#gloss').innerHTML = keys.map(k=>
+    `<dl class="gi" data-g="${k.toLowerCase()}"><dt>${k}</dt><dd>${GLOSS[k]}</dd></dl>`).join('');
+
+  document.querySelectorAll('#script .term').forEach(el=>{
+    const hit = () => {
+      const g = document.querySelector(`.gi[data-g="${el.dataset.t}"]`);
+      if(!g) return;
+      document.querySelectorAll('.gi.hot').forEach(x=>x.classList.remove('hot'));
+      g.classList.add('hot'); el.classList.add('hot');
+      g.scrollIntoView({block:'nearest', behavior:'smooth'});
+    };
+    el.addEventListener('mouseenter', hit);
+    el.addEventListener('click', hit);
+    el.addEventListener('mouseleave', ()=>{ el.classList.remove('hot'); document.querySelectorAll('.gi.hot').forEach(x=>x.classList.remove('hot')); });
+  });
+}
+
+$('#vFull').onclick = ()=>{ variant='full'; $('#vFull').setAttribute('aria-pressed','true'); $('#vShort').setAttribute('aria-pressed','false'); paintAir(); };
+$('#vShort').onclick = ()=>{ variant='short'; $('#vShort').setAttribute('aria-pressed','true'); $('#vFull').setAttribute('aria-pressed','false'); paintAir(); };
+$('#mAir').onclick = ()=>{ document.body.dataset.mode='air'; $('#mAir').setAttribute('aria-pressed','true'); $('#mRun').setAttribute('aria-pressed','false'); };
+$('#mRun').onclick = ()=>{ document.body.dataset.mode='rundown'; $('#mRun').setAttribute('aria-pressed','true'); $('#mAir').setAttribute('aria-pressed','false'); };
+
+addEventListener('keydown', e=>{
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+    const i = ZONES.indexOf(cur);
+    const n = e.key==='ArrowDown' ? Math.min(ZONES.length-1,i+1) : Math.max(0,i-1);
+    if(n!==i){ cur=ZONES[n]; paintZones(); paintAir(); e.preventDefault(); }
+  }
+});
+
+paintZones(); paintAir();
+</script>
+</body>
+</html>

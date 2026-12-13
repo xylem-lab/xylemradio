@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The National Geographic yellow frame. Source: Wikimedia Commons,
+     File:NG_Yellow_Frame.svg, public domain by threshold of originality and
+     TRADEMARKED. Carried here as a partner credit on a National Geographic
+     project; it is not ours to restyle, so the fill stays #FFCC00 and the
+     proportions stay 296:424. Inkscape editor metadata stripped, geometry
+     untouched. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 296 424" width="296" height="424">
+  <path fill="#FFCC00" fill-rule="nonzero"
+        d="M 0,0 0,424 296,424 296,0 0,0 z m 46,47 204,0 0,330 -204,0 0,-330 z"/>
+</svg>

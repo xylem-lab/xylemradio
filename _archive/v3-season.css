@@ -1,0 +1,315 @@
+/* ===========================================================================
+   THE SEASON.
+
+   One screen. One control. Dragging the scrubber moves the ground, the
+   headline, the reading and the standing list together, because they are
+   four views of one fact: what was true on this date.
+
+   The screen answers the question a presenter has in week five, which a feed
+   cannot answer: not "what arrived?" but "is this still true?". Nothing here
+   clears on view. A condition leaves the list when the record says it ended,
+   and not before.
+
+   Two motion curves, two jobs. --ease-spring overshoots, so it belongs to
+   things that ARRIVE: a standing row entering the list. --ease settles, so it
+   belongs to direct manipulation: everything the scrubber drives. A thumb
+   that bounces past where you put it reads as the control arguing.
+   =========================================================================== */
+
+.season {
+  position: relative;
+  min-height: 100dvh;
+  overflow: hidden;
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+}
+
+/* ---- Ground -------------------------------------------------------------
+   Two layers that cross-fade. A gradient cannot be transitioned, so the
+   incoming scene is painted on the idle layer and faded over the live one.
+   This is the whole trick behind a ground that changes as you scrub.      */
+
+.seasonGround { position: absolute; inset: 0; }
+
+.seasonGroundLayer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity var(--dur-settle) var(--ease);
+}
+
+.seasonGroundLayer[data-on="true"] { opacity: 1; }
+
+/* ---- Motion layer -------------------------------------------------------
+   The second slot. Rainfall gets motes that fall; a dry month gets dust that
+   rises. When the other nine categories arrive they replace what is drawn
+   here and nothing else on the screen changes.                            */
+
+.seasonMotion { position: absolute; inset: 0; pointer-events: none; }
+
+.seasonMote {
+  position: absolute;
+  top: -8%;
+  width: 2px;
+  height: 2px;
+  border-radius: var(--radius-full);
+  background: var(--mote);
+  opacity: 0;
+  animation: moteFall var(--d) linear var(--delay) infinite;
+}
+
+.season[data-scene="rain"] .seasonMote { height: 14px; width: 1px; }
+
+.season[data-scene="growing"] .seasonMote,
+.season[data-scene="dry"] .seasonMote,
+.season[data-scene="late"] .seasonMote,
+.season[data-scene="ahead"] .seasonMote {
+  top: auto;
+  bottom: -8%;
+  animation-name: moteRise;
+}
+
+@keyframes moteFall {
+  0%   { transform: translateY(0); opacity: 0; }
+  12%  { opacity: 0.5; }
+  88%  { opacity: 0.5; }
+  100% { transform: translateY(116vh); opacity: 0; }
+}
+
+@keyframes moteRise {
+  0%   { transform: translateY(0); opacity: 0; }
+  18%  { opacity: 0.32; }
+  82%  { opacity: 0.32; }
+  100% { transform: translateY(-116vh); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seasonMote { animation: none; opacity: 0.22; }
+}
+
+/* ---- Frame --------------------------------------------------------------
+   The side gutter clears a system bar at the phone's edge. Vertical padding
+   is written with padding-block so the shorthand never zeroes the sides.  */
+
+.seasonInner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-height: 100dvh;
+  max-width: 560px;
+  margin: 0 auto;
+  padding-left: max(var(--space-5), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--space-5), env(safe-area-inset-right, 0px));
+  padding-block: calc(var(--space-5) + env(safe-area-inset-top, 0px))
+                 calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
+}
+
+.seasonTop { display: flex; align-items: center; gap: var(--space-2); }
+.seasonTop .grow { flex: 1 1 auto; }
+
+.seasonMark {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: var(--tracking-dense);
+}
+
+/* ---- The headline -------------------------------------------------------
+   The record's own sentence for this month, in the house serif. This is the
+   slot a presenter reads aloud, so it is the largest thing on the screen
+   after the reading itself.                                               */
+
+.seasonHead {
+  margin: 0;
+  font-family: var(--font-read);
+  font-size: var(--text-xl);
+  line-height: var(--leading-air);
+  text-wrap: balance;
+  max-width: 24ch;
+}
+
+.seasonGap { flex: 1 1 auto; min-height: var(--space-5); }
+
+/* ---- The reading --------------------------------------------------------
+   One large value, everything else small. Taken from the way a weather app
+   puts the temperature alone at the bottom of the frame.                  */
+
+.seasonNow { display: flex; flex-direction: column; gap: var(--space-1); }
+
+.seasonNowTop { display: flex; align-items: center; gap: var(--space-2); }
+
+.seasonRead {
+  margin: 0;
+  font-size: var(--text-cover);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.seasonMeta {
+  margin: 0;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  width: fit-content;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-surface);
+  background: var(--scene-plate);
+  font-size: var(--text-sm);
+  line-height: var(--leading-read-sm);
+  color: var(--text-secondary);
+}
+
+.seasonMetaDot { color: var(--text-muted); }
+
+/* ---- Still true ---------------------------------------------------------
+   The answer to "no new news is not the same as no news". A condition
+   enters on its start date and holds. Opening it clears nothing.         */
+
+.seasonStill { display: flex; flex-direction: column; gap: var(--space-2); }
+
+.seasonStillHeading {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.seasonStillList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.seasonStillRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-surface);
+  background: var(--scene-plate);
+  animation: stillIn var(--dur-settle) var(--ease-spring) both;
+}
+
+.seasonStillRow[data-ended="true"] { opacity: 0.55; }
+
+@keyframes stillIn {
+  from { opacity: 0; transform: translateY(-8px) scale(0.985); }
+  to   { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seasonStillRow { animation: none; }
+}
+
+.seasonStillText { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+
+.seasonStillLabel {
+  font-size: var(--text-sm);
+  line-height: var(--leading-read-sm);
+}
+
+.seasonStillWhen {
+  font-size: var(--text-sm);
+  line-height: var(--leading-read-sm);
+  color: var(--text-muted);
+}
+
+.seasonStillEmpty {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-surface);
+  background: var(--scene-plate);
+  font-size: var(--text-sm);
+  line-height: var(--leading-read-sm);
+  color: var(--text-muted);
+}
+
+/* ---- Scrubber -----------------------------------------------------------
+   A dragged track, not a pressed control. 44px IS the hit target here, so
+   it needs no boundary drawn under it.                                    */
+
+.seasonScrubRow { display: flex; align-items: center; gap: var(--space-3); }
+.seasonScrubHost { flex: 1 1 auto; min-width: 0; }
+
+.dsScrub { position: relative; display: block; width: 100%; }
+
+.dsScrubInput {
+  /* xr-off-tier: a scrub track is dragged along, not pressed once. The
+     36/32/28 ladder governs buttons; a track sized to the ladder would be a
+     smaller target than the finger that drags it. 44 is the target. */
+  height: var(--touch);
+  width: 100%;
+  margin: 0;
+  display: block;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.dsScrubInput::-webkit-slider-runnable-track {
+  height: 2px;
+  border-radius: var(--radius-control);
+  background: var(--scene-rule);
+}
+
+.dsScrubInput::-moz-range-track {
+  height: 2px;
+  border-radius: var(--radius-control);
+  background: var(--scene-rule);
+}
+
+.dsScrubInput::-webkit-slider-thumb {
+  appearance: none;
+  width: 4px;
+  height: 22px;
+  margin-top: -10px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--primary-mark);
+}
+
+.dsScrubInput::-moz-range-thumb {
+  width: 4px;
+  height: 22px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--primary-mark);
+}
+
+.dsScrubInput:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+.dsScrubRail {
+  display: flex;
+  justify-content: space-between;
+  gap: 2px;
+  margin-top: calc(var(--space-1) * -1);
+}
+
+.dsScrubTick {
+  flex: 1 1 0;
+  text-align: center;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  transition: color var(--dur-instant) var(--ease);
+}
+
+.dsScrubTick[data-on="true"] { color: var(--text-primary); font-weight: 600; }
+.dsScrubTick[data-dim="true"] { opacity: 0.5; }
+
+/* ---- District rail ------------------------------------------------------ */
+
+.seasonRail {
+  display: flex;
+  gap: var(--space-2);
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-block: 2px;
+}
+
+.seasonRail::-webkit-scrollbar { display: none; }
+.seasonRail .dsBtn { flex: 0 0 auto; }
