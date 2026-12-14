@@ -460,6 +460,22 @@
            '<path d="M8 13.6c.5-3.2 2-5.1 4.4-6.1"/></g>' +
            '<path d="M1.8 14.3h12.4" stroke="var(--ic-earth)" stroke-width="1.7" stroke-linecap="round"/>',
 
+    /* Pasture is a FIELD: three short tufts along the ground, against
+       stock's single tall plant on the same earth line. They share the
+       grass token on purpose, because they are the same material; what
+       separates them is one animal's feed against the whole range
+       (2026-12-14, Gordon Mwesigwa asked for pasture as a filter). */
+    pasture: '<g class="catMove" data-d="sway" stroke="var(--ic-grass)" stroke-width="1.5" ' +
+             'fill="none" stroke-linecap="round">' +
+             '<path d="M4.1 14.2c-.9-1.2-1.2-2.3-.8-3.4"/>' +
+             '<path d="M4.1 14.2c.7-1.2.9-2.2.6-3.1"/>' +
+             '<path d="M8 14.2c-1-1.7-1.3-3.1-.8-4.5"/>' +
+             '<path d="M8 14.2c.9-1.7 1.2-3.1.8-4.5"/>' +
+             '<path d="M11.9 14.2c-.9-1.2-1.2-2.3-.8-3.4"/>' +
+             '<path d="M11.9 14.2c.7-1.2.9-2.2.6-3.1"/></g>' +
+             '<path d="M1.8 14.3h12.4" stroke="var(--ic-earth)" stroke-width="1.7" ' +
+             'stroke-linecap="round"/>',
+
     /* Kept for the night and cloud states a forecast feed will bring. */
     moon: '<path d="M13.4 9.7A6 6 0 0 1 6.3 2.6a6 6 0 1 0 7.1 7.1Z" fill="var(--ic-moon)"/>',
     cloud: '<path d="M4.6 11.4a2.75 2.75 0 0 1 .3-5.5 3.6 3.6 0 0 1 6.9.65 2.55 2.55 0 0 1-.55 4.85Z" ' +

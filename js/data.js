@@ -343,7 +343,7 @@ window.KARAMOJA = {
     gap:    { label: 'No reading', fed: true  },
     heat:   { label: 'Heat',       fed: false },
     water:  { label: 'Water',      fed: false },
-    stock:  { label: 'Livestock',  fed: true  }
+    stock:  { label: 'Livestock',  fed: true  }, pasture: { label: 'Pasture', fed: true }
   },
 
   timeline: {
@@ -391,7 +391,7 @@ window.KARAMOJA = {
     ],
 
     standing: [
-      { id: 's-dry', arrived: '2026-08-07T17:30:00+03:00', from: '2026-06', to: '2026-08', basis: 'started', tone: 'warning', cat: 'dry',
+      { id: 's-dry', arrived: '2026-08-07T17:30:00+03:00', from: '2026-06', to: '2026-08', basis: 'started', tone: 'warning', cat: 'pasture',
         label: 'No rain from June to August',
         body: 'Three dry months left water points low and pasture thin.',
         act: ['Ask your local council which water points still work. Water office: 0200 907 749.', 'Broadcast script, November 2026'],
@@ -481,14 +481,14 @@ window.KARAMOJA = {
          time, not a quoted fact: the reading itself still describes
          September, which is why its body says so. Put it back to
          '2026-10-30T10:35:00+03:00' to quiet the map. */
-      { id: 's-moderate', arrived: '2026-11-20T09:12:00+03:00', from: '2026-09', to: null, basis: 'recorded', tone: 'moderate', cat: 'dry',
+      { id: 's-moderate', arrived: '2026-11-20T09:12:00+03:00', from: '2026-09', to: null, basis: 'recorded', tone: 'moderate', cat: 'pasture',
         districts: ['kotido', 'kaabong'],
         reading: true, short: 'Moderate drought',
         label: 'Moderate drought in Kotido and Kaabong',
         body: 'Water and pasture are worst here. This reading is from September, so check locally.',
         act: ['Ask your local council which water points still have water. Water office: 0200 907 749.', 'Broadcast script, September 2026'],
         src: 'Broadcast script, September 2026' },
-      { id: 's-mild', arrived: '2026-10-30T10:35:00+03:00', from: '2026-09', to: null, basis: 'recorded', tone: 'mild', cat: 'dry',
+      { id: 's-mild', arrived: '2026-10-30T10:35:00+03:00', from: '2026-09', to: null, basis: 'recorded', tone: 'mild', cat: 'pasture',
         districts: ['moroto', 'napak', 'amudat'],
         reading: true, short: 'Mild drought',
         label: 'Mild drought in Moroto, Napak and Amudat',
@@ -515,7 +515,7 @@ window.KARAMOJA = {
         body: 'Animals are the main livelihood here. Wet ground spreads disease and losing them now means no income through 2027.',
         act: ['Ask your sub-county which water points work now. Ask when vaccination comes next.', 'FAO GIEWS'],
         src: 'FAO GIEWS anticipatory actions, via the SERVIR Uganda hotspot analysis', srcPage: 'servir' },
-      { id: 's-normal', arrived: '2026-10-30T10:35:00+03:00', from: '2026-09', to: null, basis: 'recorded', tone: 'normal', cat: 'dry',
+      { id: 's-normal', arrived: '2026-10-30T10:35:00+03:00', from: '2026-09', to: null, basis: 'recorded', tone: 'normal', cat: 'pasture',
         districts: ['nabilatuk', 'nakapiripirit'],
         reading: true, short: 'Pasture holding',
         label: 'Pasture and water are holding in Nabilatuk',
