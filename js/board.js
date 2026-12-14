@@ -1748,21 +1748,20 @@
   }
 
   function messageFor(a, lang) {
-    var d = a.zone ? districtOf(a.zone) : null;
-    /* A region-wide reading has no district to take an action from, so it
-       carries its own `act` on the standing entry. Before this, line 4 was
-       district-only and the seven region-wide readings went out with three
-       lines: what is happening, where, what it means, and nothing to do.
-       The district action still wins where there is one, because advice for
-       a named place beats advice for the region. */
-    var act = (d && d.actions && d.actions.length) ? d.actions[0]
-            : (a.standing && a.standing.act) ? a.standing.act
-            : null;
+    /* Place and action both come from js/message.js now, which is the one
+       copy of these two rules (2026-12-14). Resolving them off `a` meant
+       resolving them off ONE ZONE, the alphabetically first district left
+       standing after the row collapse, so a reading covering three
+       districts named one of them and carried that one's advice, chosen by
+       nothing but the alphabet. The reading knows which districts it
+       covers; the row does not. */
+    var act = XR_MESSAGE.action(a.standing, K.districts);
+    var place = XR_MESSAGE.placeLine(a.standing, K.districts, K.region);
     var want = lang || 'en';
     var loc  = localText(a.standing, want);
     if (want !== 'en' && !loc) {
       return { missing: want, title: a.line,
-               place: a.where + ', ' + K.region,
+               place: place,
                context: a.standing.body || '',
                action: act ? act[0] : '',
                issuedBy: (act && act[1]) ? act[1] : (a.standing.src || ''),
@@ -1770,7 +1769,7 @@
     }
     return {
       title: loc ? loc.label : a.line,
-      place: a.where + ', ' + K.region,
+      place: place,
       context: loc ? loc.body : (a.standing.body || ''),
       /* act[1] is the SOURCE, not part of the instruction. Concatenating it
          put "WFP" and "FEWS NET" into the line a listener hears, which fails

@@ -129,9 +129,9 @@ window.KARAMOJA = {
         'Cash support and malnutrition treatment are running here. Ask your local council how to register.'
       ],
       actions: [
-        ['Take thin or weak children to the nearest health centre. Child helpline: 116.', 'Save the Children'],
-        ['Ask your council how to sign up for government help.', 'WFP'],
-        ['Move herds early. They are already going sooner than usual.', 'FEWS NET']
+        ['Take thin or weak children to the nearest health centre. Child helpline: 116.', 'Save the Children', 'food'],
+        ['Ask your council how to sign up for government help.', 'WFP', 'aid'],
+        ['Move herds early. They are already going sooner than usual.', 'FEWS NET', 'pasture']
       ]
     },
     {
@@ -149,8 +149,8 @@ window.KARAMOJA = {
         'The rains now arriving will help pasture, but prepare for flooding on low ground.'
       ],
       actions: [
-        ['Clear drains now, before low ground floods. Fire and rescue: 0800 121 222.', 'Karamoja News, ICPAC'],
-        ['Take thin or weak children for a health check.', 'Save the Children']
+        ['Clear drains now, before low ground floods. Fire and rescue: 0800 121 222.', 'Karamoja News, ICPAC', 'rain'],
+        ['Take thin or weak children for a health check.', 'Save the Children', 'food']
       ]
     },
     {
@@ -168,8 +168,8 @@ window.KARAMOJA = {
         'Above-normal rain is likely through December. Good for pasture, but watch flood-prone ground.'
       ],
       actions: [
-        ['Protect your water stores and the water points your herds use. Water office: 0200 907 749.', null],
-        ['Check low ground near you. It floods first when rain keeps on.', 'FEWS NET']
+        ['Protect your water stores and the water points your herds use. Water office: 0200 907 749.', null, 'pasture'],
+        ['Check low ground near you. It floods first when rain keeps on.', 'FEWS NET', 'rain']
       ]
     },
     {
@@ -187,8 +187,8 @@ window.KARAMOJA = {
         'Livestock migrations have started early this year. Plan your routes ahead.'
       ],
       actions: [
-        ['Move herds early and plan the route before you go.', 'FEWS NET'],
-        ['Protect your water stores at home.', null]
+        ['Move herds early and plan the route before you go.', 'FEWS NET', 'pasture'],
+        ['Protect your water stores at home.', null, 'dry']
       ]
     },
     {
@@ -206,8 +206,8 @@ window.KARAMOJA = {
         'Short-cycle and drought-tolerant seed is being distributed for off-season planting. Ask your local council.'
       ],
       actions: [
-        ['Ask about fast-growing seed that stands up to dry spells.', 'FEWS NET'],
-        ['Plant with this rain where the ground is not already soaked.', null]
+        ['Ask about fast-growing seed that stands up to dry spells.', 'FEWS NET', 'crop'],
+        ['Plant with this rain where the ground is not already soaked.', null, 'rain']
       ]
     },
     {
@@ -224,7 +224,7 @@ window.KARAMOJA = {
         'Neighbouring districts are still in drought.'
       ],
       actions: [
-        ['Build water stores now, before the next dry months. Water office: 0200 907 749.', null]
+        ['Build water stores now, before the next dry months. Water office: 0200 907 749.', null, 'pasture']
       ]
     },
     {
@@ -241,7 +241,7 @@ window.KARAMOJA = {
         'Above-normal rain is still likely. Watch drainage and low ground.'
       ],
       actions: [
-        ['Clear your drains before the heavier rain arrives. Fire and rescue: 0800 121 222.', null]
+        ['Clear your drains before the heavier rain arrives. Fire and rescue: 0800 121 222.', null, 'rain']
       ]
     },
     {
@@ -259,7 +259,7 @@ window.KARAMOJA = {
         'Give the regional picture and say we will confirm this district when we have it.'
       ],
       actions: [
-        ['Check with the project team before you read anything on air.', null]
+        ['Check with the project team before you read anything on air.', null, 'gap']
       ]
     },
     {
@@ -276,7 +276,7 @@ window.KARAMOJA = {
         'Give the regional picture and confirm this district when we have it.'
       ],
       actions: [
-        ['Check with the project team before you read anything on air.', null]
+        ['Check with the project team before you read anything on air.', null, 'gap']
       ]
     }
   ],

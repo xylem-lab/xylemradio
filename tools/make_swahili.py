@@ -109,6 +109,43 @@ def problems(en, sw):
     return out
 
 
+_RESOLVED = {}
+
+
+def resolved():
+    """Place and action for every reading, read from js/message.js.
+
+    That is the same file board.js runs, so the drafts generated here and
+    the lines the app sends cannot drift apart again. One node call for all
+    of them, not one per reading.
+    """
+    global _RESOLVED
+    if _RESOLVED:
+        return _RESOLVED
+    js = ("global.window={};require(%r);var M=require(%r);"
+          "var K=window.KARAMOJA,out={};"
+          "K.timeline.standing.forEach(function(r){"
+          "var a=M.action(r,K.districts);"
+          "out[r.id]={place:M.placeLine(r,K.districts,K.region),"
+          "action:a?a[0]:''};});"
+          "console.log(JSON.stringify(out));"
+          % (os.path.join(ROOT, 'js', 'data.js'),
+             os.path.join(ROOT, 'js', 'message.js')))
+    out = subprocess.run(['node', '-e', js], capture_output=True, text=True)
+    if out.returncode:
+        sys.exit('node failed reading message.js: ' + out.stderr.strip())
+    _RESOLVED = json.loads(out.stdout)
+    return _RESOLVED
+
+
+def resolve_place(r):
+    return resolved()[r['id']]['place']
+
+
+def resolve_action(r):
+    return resolved()[r['id']]['action'] or None
+
+
 def english_lines(r, districts):
     """The four lines the message is built from, in order.
 
@@ -117,17 +154,9 @@ def english_lines(r, districts):
     the region. The reading's act is the fallback. Getting this wrong gives
     a draft whose instruction is not the instruction the app shows.
     """
-    place = ('Across Karamoja, Uganda' if not r.get('districts')
-             else r['districts'][0].title() + ', Uganda')
+    place = resolve_place(r)
     lines = [r['label'], place, r['body']]
-    act = None
-    for z in (r.get('districts') or []):
-        d = next((x for x in districts if x.get('id') == z), None)
-        if d and d.get('actions'):
-            act = d['actions'][0][0]
-            break
-    if not act and r.get('act'):
-        act = r['act'][0]
+    act = resolve_action(r)
     if act:
         lines.append(act)
     return lines

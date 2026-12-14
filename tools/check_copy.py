@@ -185,26 +185,52 @@ def check_reading(r):
 ACTION_VERBS = r'^(Check|Move|Protect|Clear|Take|Ask|Share|Plan|Plant|Build)\b'
 
 
-def line_four(r, districts):
-    """The instruction a listener actually hears, resolved the way board.js
-    resolves it: a district's own action wins over the reading's, because
-    advice for a named place beats advice for the region.
+_RESOLVED = {}
 
-    This function exists because the gates spent months checking a key that
-    was never there. `check_message` read `r['action']`; the readings carry
-    `act`, a [text, source] pair, and the districts carry their own. So
-    gates 2, 5 and 14 ran against None on every reading, passed, and
-    reported a clean sweep. Line 4 is the line that tells somebody what to
-    do, and it was the one line nothing checked.
+
+def resolved():
+    """Place and action for every reading, read from js/message.js.
+
+    That is the same file board.js runs. These two rules used to be written
+    out again in every tool that needed them, and the copies drifted: the
+    app and Gordon's sheet disagreed on four readings while the sheet said
+    they were identical (2026-12-14).
     """
-    for z in (r.get('districts') or []):
-        d = next((x for x in districts if x.get('id') == z), None)
-        if d and d.get('actions'):
-            return d['actions'][0][0]
-    act = r.get('act') or r.get('action')
-    if isinstance(act, (list, tuple)) and act:
-        return act[0]
-    return act if isinstance(act, str) else None
+    global _RESOLVED
+    if _RESOLVED:
+        return _RESOLVED
+    js = ("global.window={};require(%r);var M=require(%r);"
+          "var K=window.KARAMOJA,out={};"
+          "K.timeline.standing.forEach(function(r){"
+          "var a=M.action(r,K.districts);"
+          "out[r.id]={place:M.placeLine(r,K.districts,K.region),"
+          "action:a?a[0]:''};});"
+          "console.log(JSON.stringify(out));"
+          % (os.path.join(PROTO, 'js', 'data.js'),
+             os.path.join(PROTO, 'js', 'message.js')))
+    out = subprocess.run(['node', '-e', js], capture_output=True, text=True)
+    if out.returncode:
+        sys.exit('node failed reading message.js: ' + out.stderr.strip())
+    _RESOLVED = json.loads(out.stdout)
+    return _RESOLVED
+
+
+def line_four(r, districts):
+    """The instruction a listener actually hears.
+
+    Resolved by js/message.js, the one copy board.js runs, so this gate
+    cannot pass a line the app never sends (2026-12-14). It used to take
+    the district's FIRST action whatever the reading was about, which let
+    "Clear drains now, before low ground floods" through under a drought
+    reading and again under a cash-aid one.
+
+    This function exists at all because the gates spent months checking a
+    key that was never there. `check_message` read `r['action']`; the
+    readings carry `act`, so gates 2, 5 and 14 ran against None on every
+    reading, passed, and reported a clean sweep. Line 4 is the line that
+    tells somebody what to do, and it was the one line nothing checked.
+    """
+    return resolved().get(r['id'], {}).get('action') or None
 
 
 def check_action_line(text, where):
