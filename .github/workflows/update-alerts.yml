@@ -1,0 +1,65 @@
+# Daily live alerts for the Karamoja board.
+#
+# 06:00 East Africa Time is 03:00 UTC: Uganda is UTC+3 all year, with no
+# daylight saving, so this one cron is correct in every month.
+#
+# The job commits only when tools/fetch_live_alerts.py reports a change, and
+# that script puts every generated reading through tools/check_copy.py before
+# it writes anything. A reading that fails a copy gate is dropped inside the
+# script, so a bad alert cannot reach this commit step at all.
+name: update-alerts
+
+on:
+  schedule:
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-alerts
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # The script reads data.js, ngakarimojong.js and machine-ngk.js through
+      # node rather than parsing JavaScript by hand, so node is required even
+      # though the script itself is Python.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Fetch live alerts
+        env:
+          # Never hardcoded. An unset key is not an error: the script skips the
+          # translation step and says so, leaving the English reading in place.
+          SUNBIRD_API_KEY: ${{ secrets.SUNBIRD_API_KEY }}
+          # ReliefWeb v2 refuses unregistered callers. Request an appname at
+          # https://apidoc.reliefweb.int/#appname and add it as a secret; until
+          # then the run skips that source by name in the log.
+          RELIEFWEB_APPNAME: ${{ secrets.RELIEFWEB_APPNAME }}
+        run: python3 tools/fetch_live_alerts.py
+
+      - name: Check the copy gates on what was written
+        run: python3 tools/check_copy.py
+
+      - name: Commit if anything changed
+        run: |
+          if [ -z "$(git status --porcelain js/data.js js/machine-ngk.js)" ]; then
+            echo "no change, nothing to commit"
+            exit 0
+          fi
+          git config user.name "xylemradio-bot"
+          git config user.email "xylemradio-bot@users.noreply.github.com"
+          git add js/data.js js/machine-ngk.js
+          git commit -m "Live alerts for $(date -u +%Y-%m-%d)"
+          git push

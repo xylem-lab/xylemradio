@@ -126,10 +126,31 @@
     return -1;
   }
 
-  /* A condition is standing now if it had started by now and has not ended. */
+  /* A condition is standing now if it had started by now and has not ended.
+
+     A GENERATED reading is exempt, and has to be (2026-12-13). NOW is a fixed
+     string, the date this board is written to be read as of, and T.months is a
+     fixed twelve-month window. That is right for the hand-written readings:
+     they describe a season someone transcribed, and freezing the clock is what
+     lets the month strip and the "as of" line mean anything.
+
+     A reading fetched from Open-Meteo or NOAA this morning is not in that
+     world. Its `from` is a real month, which can sit past NOW or past the end
+     of the window entirely, and monthIndex then returns -1 or an index above
+     n. Either way the filter dropped it, so every live alert vanished the
+     moment it arrived. auto-enso was the first to show it: it starts 2026-12,
+     one month past a NOW of 2026-11, and never reached the rail.
+
+     Dating a live reading backwards to fit the window would be worse than the
+     bug, because the date is the one thing on it that is not a template. So
+     the clock governs the authored readings and the fetched ones stand on
+     their own. Their lifetime is the fetcher's job: tools/fetch_live_alerts.py
+     rewrites the whole generated block each run, and a condition that has
+     stopped is simply not written again. */
   function standingNow() {
     var n = monthIndex(NOW);
     return T.standing.filter(function (s) {
+      if (s.gen === true) return true;
       var from = monthIndex(s.from);
       var to = s.to ? monthIndex(s.to) : null;
       return from > -1 && from <= n && (to === null || to >= n);

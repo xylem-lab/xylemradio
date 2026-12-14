@@ -430,6 +430,14 @@ window.KARAMOJA = {
       /* A proper name belongs in the body, never the headline
          (2026-12-13, Pradeep, revising his own 2026-12-12 call).
 
+         This rule outlived the reading it was written on. s-enso, the hand
+         written ocean card, was removed the same day: tools/fetch_live_alerts.py
+         now produces auto-enso from NOAA's Oceanic Nino Index every morning,
+         carrying the live figure, and two cards saying the same thing with
+         only one of them current is exactly the drift this file exists to
+         stop. The rule below is enforced in that generator now, which is why
+         it is still written out here in full.
+
          The 12 Dec decision took "El Nino" out of this reading entirely,
          on the grounds that it names a pattern rather than describing one.
          Half right. It does not belong in the headline, which has to land
@@ -449,11 +457,6 @@ window.KARAMOJA = {
 
          The Ngakarimojong chart carries 'el nino' (Eputiput), so the name
          now reaches the body in both languages. */
-      { id: 's-enso', arrived: '2026-11-18T16:40:00+03:00', from: '2026-11', to: null, basis: 'recorded', tone: 'info', cat: 'season',
-        label: 'The ocean is warmer than usual this year',
-        body: 'A very strong El Nino, into early 2027. Years like it brought heavy rain and flooding here.',
-        act: ['Clear drains and check that roofs are sound before the rain.', 'World Meteorological Organization'],
-        src: 'World Meteorological Organization. Strength and duration: NOAA CPC, ENSO Diagnostic Discussion and Oceanic Niño Index, November 2026' },
       /* Re-issued with the 20 Nov release (2026-12-11). This is the ONE
          district reading in the fixture that lands inside the three-day
          new window, which is what gives Kotido and Kaabong their radar
@@ -530,7 +533,34 @@ window.KARAMOJA = {
         districts: ['kotido', 'kaabong', 'moroto'],
         label: 'Cash and food help are running here',
         body: 'Nutrition care runs alongside it. Ask your council or health worker how to sign up.',
-        src: 'Broadcast script, three hardest-hit districts' }
+        src: 'Broadcast script, three hardest-hit districts' },
+
+      /* ===== LIVE ALERTS: GENERATED, DO NOT EDIT BY HAND =====
+
+         tools/fetch_live_alerts.py rewrites everything between these two
+         markers on each run and never touches a line outside them, so the
+         readings above are yours and stay put. A generated entry carries
+         gen: true and the time it was fetched. Its ngk, if a speaker ever
+         writes one, is carried forward by id across runs.
+
+         Nothing reaches this block until it has passed tools/check_copy.py
+         as a staged list, so a generated reading that breaks a copy gate is
+         dropped rather than shipped. */
+
+      { id: "auto-enso",
+        gen: true,
+        fetched: "2026-12-13T23:52:17Z",
+        arrived: "2026-12-13T23:52:17Z",
+        from: "2026-12",
+        to: null,
+        basis: "recorded",
+        tone: "info",
+        cat: "season",
+        label: "Pacific waters are warm this season",
+        body: "A strong El Nino, at plus 2.73. Years like it brought heavy rain here.",
+        src: "NOAA CPC Oceanic Nino Index, SON 2026" },
+
+      /* ===== END LIVE ALERTS ===== */
     ]
   },
 
