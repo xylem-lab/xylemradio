@@ -1891,6 +1891,47 @@
     return String(src || '').split(/[,.](?:\s|$)/)[0].trim();
   }
 
+  /* How long this LASTS, which is what the tile's heading asks
+     (2026-12-14, Gordon Mwesigwa: "I could not understand what you meant
+     in this panel").
+
+     It answered a different question. "Since December 2026" says when a
+     condition STARTED, and a reader under a heading asking how long wants
+     to know when it ENDS. On auto-enso the old line was not even true on
+     its own terms: that reading begins in December and the board's clock
+     is 20 November, so "Since" dated a thing that had not happened yet.
+
+     Four states, because the record holds four: a span that has closed, a
+     span still to run, a condition standing with no end filed, and a
+     forecast whose start is still ahead. Each SAYS which it is instead of
+     printing a date and leaving the reader to infer the kind. The anchor
+     date is not thrown away, it moves to the note underneath, where it
+     answers "measured from when" without displacing the answer. */
+  function monthsAhead(to) {
+    var a = NOW.split('-'), b = to.split('-');
+    var k = (+b[0] - +a[0]) * 12 + (+b[1] - +a[1]);
+    return k <= 0 ? 'This month'
+         : k === 1 ? '1 month from now'
+         : k + ' months from now';
+  }
+
+  function lastsFor(st) {
+    var from = st.from || '', to = st.to || '';
+    if (to && to < NOW) {
+      return { v: 'Ended ' + monthName(to),
+               n: 'Ran ' + monthName(from) + ' to ' + monthName(to) };
+    }
+    if (to) {
+      return { v: 'Until ' + monthName(to), n: monthsAhead(to) };
+    }
+    if (from && from > NOW) {
+      return { v: 'No end date on record',
+               n: 'Expected to begin ' + monthName(from) };
+    }
+    return { v: 'No end date on record',
+             n: from ? 'Standing since ' + monthName(from) : '' };
+  }
+
   function sinceShort(st) {
     return st.to ? monthName(st.from) + ' to ' + monthName(st.to)
                  : 'Since ' + monthName(st.from);
@@ -2261,8 +2302,11 @@
                       'Conditions on the ground still differ by district.</span>') +
                 '</figcaption></figure>' }) +
 
-            tile({ k: 'How long', body:
-              '<p class="xrTileV">' + C.esc(sinceShort(st)) + '</p>' }) +
+            tile({ k: 'How long', body: (function () {
+              var L = lastsFor(st);
+              return '<p class="xrTileV">' + C.esc(L.v) + '</p>' +
+                (L.n ? '<p class="xrTileNote">' + C.esc(L.n) + '</p>' : '');
+            }()) }) +
 
             tile({ k: 'Source', body:
               '<p class="xrTileV">' + C.esc(sourceShort(st.src)) + '</p>' }) +

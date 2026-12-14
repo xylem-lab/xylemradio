@@ -3607,3 +3607,15 @@ body[data-sheet="true"] { overflow: hidden; }
 
 /* A read row dims the whole mark together, as it dimmed the bare one. */
 .rail .xrAlert:not([data-unread]) .xrCatSev { opacity: 0.55; }
+
+/* The anchor under the answer (2026-12-14). "How long" is answered by the
+   value above; this line says what that answer is measured from, which a
+   presenter checking a date wants and a presenter reading the heading does
+   not. Muted and second, so the order on screen matches the order the
+   question is asked in. */
+.xrTileNote {
+  margin: 4px 0 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-read-sm);
+  color: var(--text-muted);
+}
