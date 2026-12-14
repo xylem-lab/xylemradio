@@ -1778,14 +1778,14 @@
   var LANGS = [
     { id: 'en',  code: 'EN', name: 'English',       flag: 'gb' },
     { id: 'ngk', code: 'Ng', name: 'Ngakarimojong', flag: 'ug' },
-    /* NO FLAG, deliberately (2026-12-14). Every other entry here names a
-       country whose flag tells it apart from the others. Swahili has no
-       such country: Tanzania is not who this broadcasts to, and Uganda is
-       already Ngakarimojong's flag, so reusing it would put two identical
-       circles side by side and lose the one thing the flag is for. langDot
-       already falls back to the language's code when no flag is given,
-       which is what the comment above it argued for in the first place. */
-    { id: 'sw',  code: 'Sw', name: 'Kiswahili' }
+    /* Tanzania, not Uganda (2026-12-14, Pradeep). Swahili is official in
+       Uganda too, but Ngakarimojong already has that flag, and two
+       identical circles side by side lose the one thing a flag is for.
+       Tanzania is where the language is from and the flag it is read by,
+       so it tells this circle apart at a glance, which an "Sw" in text
+       among two flags did not. The code is still the fallback in langDot
+       for a language with no flag at all. */
+    { id: 'sw',  code: 'Sw', name: 'Kiswahili', flag: 'tz' }
   ];
 
   /* ---- One group, so no picker ------------------------------------------
