@@ -1681,6 +1681,17 @@
     return (st && window.MACHINE_NGK && window.MACHINE_NGK[st.id]) || null;
   }
 
+  /* "See more" is a claim about where the reading came from, so it follows
+     the reading, not the app (2026-12-14, Pradeep). A reading that names a
+     source page gets that page; everything else, our own generated alerts
+     included, gets the board it is published on. Before this every message
+     carried the SERVIR link, so an ENSO reading off the NOAA index sent a
+     listener to a forecast that never mentioned it. */
+  function seeMore(st) {
+    var pages = K.sourcePages || {};
+    return (st && st.srcPage && pages[st.srcPage]) || K.source;
+  }
+
   function messageFor(a, lang) {
     var d = a.zone ? districtOf(a.zone) : null;
     /* A region-wide reading has no district to take an action from, so it
@@ -1700,7 +1711,7 @@
                context: a.standing.body || '',
                action: act ? act[0] : '',
                issuedBy: (act && act[1]) ? act[1] : (a.standing.src || ''),
-               url: K.source };
+               url: seeMore(a.standing) };
     }
     return {
       title: loc ? loc.label : a.line,
@@ -1712,7 +1723,7 @@
          absent. The source belongs in `issuedBy`, off the four lines. */
       action: act ? act[0] : '',
       issuedBy: (act && act[1]) ? act[1] : (a.standing.src || ''),
-      url: K.source
+      url: seeMore(a.standing)
     };
   }
 

@@ -35,7 +35,23 @@ window.KARAMOJA = {
      them with the real ingest time when the pipeline supplies one, and do
      not quote them as fact before then. */
   programme: 'Our Community, Our Climate',
-  source: 'https://bensonkenduiywo.github.io/EA_OND/#uganda',
+
+  /* Where "See more" points when a reading does not name its own page
+     (2026-12-14, Pradeep). It used to be the SERVIR page below, on EVERY
+     message, which made a reading we generated ourselves, like auto-enso
+     off the NOAA index or an Open-Meteo rainfall alert, send a listener to
+     somebody else's forecast that says nothing about it. A link under a
+     reading is a claim about where the reading came from, so it defaults
+     to the board the reading is actually on. */
+  source: 'https://xylem-lab.github.io/xylemradio/',
+
+  /* Named once, here, and pointed at by srcPage on the readings it backs.
+     README.md records this page AS the SERVIR Global Risk Platform, which
+     is why the four readings citing ICPAC or SERVIR carry it and nothing
+     else does. */
+  sourcePages: {
+    servir: 'https://bensonkenduiywo.github.io/EA_OND/#uganda'
+  },
 
   /* The platform's own vocabulary for how urgent a place is. Karamoja as a
      whole is rated 3 ,  the only "act now" zone in Uganda. */
@@ -412,7 +428,7 @@ window.KARAMOJA = {
         label: 'Expect heavier rain than usual',
         body: 'The forecast says more rain than normal, running into early 2027.',
         act: ['Clear drains and move herds off low ground. Fire and rescue: 0800 121 222.', 'ICPAC seasonal outlook'],
-        src: 'ICPAC seasonal outlook, October to December, 63 percent chance. Extended window: SERVIR Uganda hotspot analysis, November update' },
+        src: 'ICPAC seasonal outlook, October to December, 63 percent chance. Extended window: SERVIR Uganda hotspot analysis, November update', srcPage: 'servir' },
 
       /* Karamoja is rated act now partly for being flood-prone, and a
          response is already moving. Nothing on the board said so: every
@@ -426,7 +442,7 @@ window.KARAMOJA = {
         label: 'Supplies are being moved in before the rains',
         body: 'The government and Red Cross have mapped areas at risk of landslides and flooding.',
         act: ['Ask your sub-county if your area is on the risk list. Red Cross: 0800 211 088.', 'Daily Monitor'],
-        src: 'Daily Monitor, 27 October 2026, via the SERVIR Uganda hotspot analysis' },
+        src: 'Daily Monitor, 27 October 2026, via the SERVIR Uganda hotspot analysis', srcPage: 'servir' },
       /* A proper name belongs in the body, never the headline
          (2026-12-13, Pradeep, revising his own 2026-12-12 call).
 
@@ -498,13 +514,13 @@ window.KARAMOJA = {
         label: 'Get herds vaccinated before the rains',
         body: 'Animals are the main livelihood here. Wet ground spreads disease and losing them now means no income through 2027.',
         act: ['Ask your sub-county which water points work now. Ask when vaccination comes next.', 'FAO GIEWS'],
-        src: 'FAO GIEWS anticipatory actions, via the SERVIR Uganda hotspot analysis' },
+        src: 'FAO GIEWS anticipatory actions, via the SERVIR Uganda hotspot analysis', srcPage: 'servir' },
       { id: 's-normal', arrived: '2026-10-30T10:35:00+03:00', from: '2026-09', to: null, basis: 'recorded', tone: 'normal', cat: 'dry',
         districts: ['nabilatuk', 'nakapiripirit'],
         reading: true, short: 'Pasture holding',
         label: 'Pasture and water are holding in Nabilatuk',
         body: 'No drought here, but other districts have it worse. The region still needs food and livestock help.',
-        src: 'Broadcast script, September 2026. Regional rating: SERVIR Global Risk Platform' },
+        src: 'Broadcast script, September 2026. Regional rating: SERVIR Global Risk Platform', srcPage: 'servir' },
       /* The "no local reading" notice is GONE (2026-12-13, Pradeep: "if
          there is a circle, it means there should be an alert"). It was a
          row in the feed, a chip in the filters and a circle on the map,
