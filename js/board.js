@@ -107,7 +107,7 @@
   var state = { zone: null, popZone: null, popKey: null, pane: 'map', cats: [], q: '', restOpen: false,
                earlierOpen: false,
                open: null, push: null, pending: null, marked: {}, sent: loadSent(), read: loadRead(), expanded: {}, histOpen: false,
-               actsOpen: false, alsoOpen: false, termsOpen: false,
+               actsOpen: false, termsOpen: false,
                artLayer: 'observed', filtersOpen: false,
                waLang: 'en', waEditing: false, waCustom: null };
 
@@ -2104,10 +2104,6 @@
     var on = st.districts && st.districts.length ? st.districts : [];
     var rain = loadRain(a);
 
-    var siblings = (a.zone ? inZone(ALERTS, a.zone) : ALERTS.filter(function (x) {
-      return x.scope === 'region';
-    })).filter(function (x) { return x.key !== a.key; });
-
     var terms = termsIn((st.body || '') + ' ' + a.line);
 
     var rainBody = rain.state === 'failed'
@@ -2124,7 +2120,15 @@
 
     return '<div class="xrPage">' +
       '<header class="xrPageHead">' +
-        '<span class="xrPageGlyph" aria-hidden="true">' + C.catIcon(a.cat, 24) + '</span>' +
+        /* The same mark the map pin carries: the category glyph with the
+           severity badged into its corner. It was the bare category icon,
+           so the sheet's own mark said less than the pin the presenter
+           tapped to open it. The badge cuts against --bg-elevated, which
+           is this header's fill, so the ring reads as a gap rather than a
+           disc. The title block already says the severity in words, so the
+           mark stays decorative. */
+        '<span class="xrPageGlyph" aria-hidden="true">' +
+          C.catSev({ cat: a.cat, tone: st.tone, px: 24, box: 40 }) + '</span>' +
         '<div class="xrPageTitles">' +
           '<h2 class="xrPageTitle">' + C.esc(a.line) + '</h2>' +
           '<p class="xrPageSub">' + C.esc(a.where) + ' · ' + C.esc(a.catLabel) + '</p>' +
@@ -2135,7 +2139,15 @@
         /* One cluster, so all three sit on the headline's own line rather
            than centring against the two-line title block. */
         '<span class="xrPageActs">' +
+          /* The severity mark rides inside its own pill, so the shape that
+             says "warning" on the map says it here too and the word is not
+             the only carrier. It takes the pill's own ink rather than the
+             status colour: on a 16% tint the -bright fill would be a second
+             louder note inside a thing that is already the right colour. */
           '<span class="xrPageSev" data-tone="' + C.esc(st.tone) + '">' +
+            '<span class="xrPageSevMark" aria-hidden="true">' +
+              C.sevIcon(st.tone, null, 12) +
+            '</span>' +
             C.esc(TONE_WORD[st.tone] || st.tone) +
           '</span>' +
           /* `stamp`, not `time`: the sent record carries a dated stamp now,
@@ -2227,19 +2239,18 @@
             tile({ k: 'How long', body:
               '<p class="xrTileV">' + C.esc(sinceShort(st)) + '</p>' }) +
 
-            tile({ k: 'Who says so', body:
+            tile({ k: 'Source', body:
               '<p class="xrTileV">' + C.esc(sourceShort(st.src)) + '</p>' }) +
 
-            (siblings.length
-              ? '<section class="xrTile">' + C.moreRow({
-                  open: !!state.alsoOpen, act: 'alsofold',
-                  label: siblings.length + ' more here',
-                  body: siblings.map(function (x) {
-                    return C.evidenceRow({ fact: x.line,
-                      src: monthName(x.standing.from) + ' · ' + sourceShort(x.src) });
-                  }).join('')
-                }) + '</section>'
-              : '') +
+            /* The other readings for this place USED to fold out here, as
+               "8 more here" (removed 2026-12-13, Pradeep: "we are only
+               showing them about that particular alert, so let's only show
+               about that particular alert").
+
+               This sheet answers one question, which is what to say about
+               THIS reading. Eight more headlines underneath it are a second
+               list competing with the one the presenter just came from, and
+               every one of them is already on the board behind this sheet. */
 
             (terms.length
               ? '<section class="xrTile">' + C.moreRow({
@@ -3201,9 +3212,9 @@
       var lay = e.target.closest('[data-artlayer]');
       if (lay) { setArtLayer(lay.getAttribute('data-artlayer')); return; }
 
-      var fold = e.target.closest('[data-act="actsfold"], [data-act="alsofold"], [data-act="termsfold"]');
+      var fold = e.target.closest('[data-act="actsfold"], [data-act="termsfold"]');
       if (fold) {
-        var which = { actsfold: 'actsOpen', alsofold: 'alsoOpen', termsfold: 'termsOpen' }[
+        var which = { actsfold: 'actsOpen', termsfold: 'termsOpen' }[
           fold.getAttribute('data-act')];
         state[which] = !state[which];
         fold.closest('.xrMore').setAttribute('data-open', String(state[which]));

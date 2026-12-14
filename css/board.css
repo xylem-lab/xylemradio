@@ -1295,6 +1295,30 @@ html, body {
   border-top: 1px solid var(--divider);
 }
 
+/* ...but in a RAIL TILE it is not a tail, it is the whole tile, and its
+   label stands where every other tile's heading stands. Measured before
+   this rule (2026-12-13): the heading sat 29px from the tile's top and
+   left corner against 17px in Where, How long and Source, because the
+   tail's rule and step stack on top of the tile's own 16px, and the row's
+   12px side inset stacks inside it. Two insets, one card.
+
+   The row keeps its own 12px, because that inset belongs to the tinted
+   hover band rather than to the card: it is pulled OUT by the tile's
+   padding instead of being dropped, so the tint still clears its text on
+   both sides and the text itself lines up with the headings above. */
+.xrTile > .xrMore {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.xrTile > .xrMore > .xrMoreBtn,
+.xrTile > .xrMore .xrEv {
+  width: auto;
+  align-self: stretch;
+  margin-inline: calc(var(--space-3) * -1);
+}
+
 /* Bordered and filled, this read as a button sitting under the cards. It is
    not a button you press to DO something, it is the end of a list telling
    you how much of the list is folded away: ghost, no box, the label in
@@ -2353,14 +2377,39 @@ body[data-sheet="true"] { overflow: hidden; }
   align-self: center;
   display: inline-flex;
   align-items: center;
+  gap: 4px;
   height: var(--chip-sm);
-  padding: 0 7px;
+  /* 6px at the mark's side, 7px at the word's: the glyph is a circle in a
+     square box and reads further from the edge than a letter does at the
+     same number. */
+  padding: 0 7px 0 6px;
   border-radius: var(--radius-control);
   font-size: var(--text-sm);
   line-height: 1;
   font-weight: 500;
   white-space: nowrap;
 }
+
+/* The mark takes the pill's own ink. Its -bright fill is built to carry a
+   status on a neutral surface; inside a tint that already carries it, it
+   reads as a second, louder voice saying the same word. */
+.xrPageSevMark {
+  display: inline-flex;
+  flex: 0 0 auto;
+  color: inherit;
+}
+
+/* .xrAlertSev carries a fixed 36x36 for the rail row's mark slot, which is
+   bigger than this whole 20px pill, so the glyph escaped it and floated
+   above the word until the box was sized to the glyph here. */
+.xrPageSevMark .xrAlertSev {
+  display: block;
+  width: 12px;
+  height: 12px;
+  color: inherit;
+}
+
+.xrPageSevMark svg { display: block; color: inherit; }
 
 .xrPageSev[data-tone="moderate"] { background: var(--lvl-moderate-soft); color: var(--lvl-moderate-ink); }
 .xrPageSev[data-tone="warning"]  { background: var(--lvl-warning-soft);  color: var(--lvl-warning-ink); }
