@@ -1677,8 +1677,14 @@
      like one that passed. The card falls back to English with the glossary
      rail, which is the honest state: we have no Ngakarimojong we trust for
      it yet. */
-  function machineText(st) {
-    return (st && window.MACHINE_NGK && window.MACHINE_NGK[st.id]) || null;
+  /* One store per machine language, named here and nowhere else, so adding
+     a language is a line in this map and a line in LANGS rather than a
+     third copy of every branch below (2026-12-14, Swahili). */
+  var MACHINE = { ngk: 'MACHINE_NGK', sw: 'MACHINE_SW' };
+
+  function machineText(st, lang) {
+    var store = window[MACHINE[lang]];
+    return (st && store && store[st.id]) || null;
   }
 
   /* "See more" is a claim about where the reading came from, so it follows
@@ -1771,7 +1777,15 @@
      way. */
   var LANGS = [
     { id: 'en',  code: 'EN', name: 'English',       flag: 'gb' },
-    { id: 'ngk', code: 'Ng', name: 'Ngakarimojong', flag: 'ug' }
+    { id: 'ngk', code: 'Ng', name: 'Ngakarimojong', flag: 'ug' },
+    /* NO FLAG, deliberately (2026-12-14). Every other entry here names a
+       country whose flag tells it apart from the others. Swahili has no
+       such country: Tanzania is not who this broadcasts to, and Uganda is
+       already Ngakarimojong's flag, so reusing it would put two identical
+       circles side by side and lose the one thing the flag is for. langDot
+       already falls back to the language's code when no flag is given,
+       which is what the comment above it argued for in the first place. */
+    { id: 'sw',  code: 'Sw', name: 'Kiswahili' }
   ];
 
   /* ---- One group, so no picker ------------------------------------------
@@ -2299,7 +2313,8 @@
        is always on says nothing. The mark is disabled with the reason on
        its tooltip, and the sheet quietly stays in English. When Gordon's
        text lands for some readings, those enable on their own. */
-    var avail = { en: true, ngk: !!localText(a.standing, 'ngk') };
+    /* (The `avail` this comment described was dead: a second one below
+       overwrote it before anything read it. Removed 2026-12-14.) */
     /* ---- The switch always works now (2026-12-13, Pradeep) ---------------
        It was disabled on every reading, because no reading has Ngakarimojong
        text. Picking it now gives the closest thing that TRULY exists: the
@@ -2318,10 +2333,15 @@
        A word-for-word swap is NOT offered. Ngakarimojong is Nilotic: nouns
        inflect and the verb carries agreement, so dropping "Awonite" into an
        English frame makes neither language, and it would be read aloud. */
-    var full = !!localText(a.standing, 'ngk');
-    var mach = !full && machineText(a.standing);
-    var avail = { en: true, ngk: true };
-    var useLang = state.waLang === 'ngk' ? 'ngk' : 'en';
+    /* Read off LANGS rather than naming a language, so a new one needs no
+       edit here (2026-12-14). An unknown stored value falls back to
+       English instead of rendering a sheet for a language that is gone. */
+    var useLang = LANGS.some(function (l) { return l.id === state.waLang; })
+      ? state.waLang : 'en';
+    var full = useLang !== 'en' && !!localText(a.standing, useLang);
+    var mach = useLang !== 'en' && !full && machineText(a.standing, useLang);
+    var avail = {};
+    LANGS.forEach(function (l) { avail[l.id] = true; });
     /* Three states now, not two (2026-12-13, Pradeep: "when I switch to the
        language, it should give me the other language's message so I could
        send it on WhatsApp right away").
@@ -2334,8 +2354,8 @@
        anything but a machine draft. What it must not do is pass as a
        speaker's words, which is why the label and the banner say so and
        why the English stays on screen beside it. */
-    var aid = useLang === 'ngk' && !full && !mach;
-    var m  = messageFor(a, aid ? 'en' : (full ? 'ngk' : 'en'));
+    var aid = useLang !== 'en' && !full && !mach;
+    var m  = messageFor(a, aid ? 'en' : (full ? useLang : 'en'));
 
     /* The workshop's words for THIS message. They go out WITH it in either
        language: a presenter reading an English note still speaks
@@ -2354,7 +2374,7 @@
        the draft was made from before pressing. */
     PUSH_TEXT = state.waCustom !== null
       ? state.waCustom
-      : (useLang === 'ngk' && mach
+      : (useLang !== 'en' && mach
           /* The source line goes on the machine draft too. The card renders
              it from m.url whatever the language, so leaving it off the sent
              text showed a link that was never sent. Same format as
@@ -2369,7 +2389,7 @@
        card and the send agree. The machine returns the same shape it was
        given, one line per line, so the split is positional. */
     var shown = m;
-    if (useLang === 'ngk' && mach) {
+    if (useLang !== 'en' && mach) {
       var ml = mach.split('\n');
       /* Line 4 is its OWN line (2026-12-14, Pradeep). The context used to
          be every line from the third onward joined with a space, which
@@ -2394,7 +2414,7 @@
     }
 
     var langName = (LANGS.filter(function (l) { return l.id === useLang; })[0] || {}).name || '';
-    var langNote = full && useLang === 'ngk'
+    var langNote = full && useLang !== 'en'
       ? 'Check against Gordon\'s word chart before it goes on air.'
       /* No warning banner on the machine draft (2026-12-13, Pradeep). This
          board is not published to presenters: it is his own prototype, he
@@ -2402,12 +2422,15 @@
          these the moment it arrives. The banner was guarding a risk that
          does not exist yet, and it pushed the message itself down the
          sheet. Put it back the day this reaches a real group. */
-      : (useLang === 'ngk' && mach)
+      : (useLang !== 'en' && mach)
         ? ''
+      /* The language names itself here. It said "Ngakarimojong" in both
+         strings, which was true while there was one translated language
+         and became a lie the moment there were two (2026-12-14). */
       : aid
         ? (sayTerms.length
-            ? 'Ngakarimojong is not written for this reading yet, so the message is English. The workshop words for its terms go with it.'
-            : 'Ngakarimojong is not written for this reading yet, so the message is English. None of the workshop terms appear in it.')
+            ? langName + ' is not written for this reading yet, so the message is English. The workshop words for its terms go with it.'
+            : langName + ' is not written for this reading yet, so the message is English. None of the workshop terms appear in it.')
         : '';
 
     return '<div class="xrPush">' +
@@ -2478,7 +2501,12 @@
            INTO the sentence, so repeating it underneath says it twice, and
            the strip's own line ("Sent with the message") would be a lie:
            the machine draft is sent on its own. */
-        if (useLang === 'ngk' && mach) return '';
+        if (useLang !== 'en' && mach) return '';
+        /* The chart is NGAKARIMOJONG vocabulary. Showing it under a Swahili
+           message would put Ngakarimojong words beside Swahili sentences
+           and call them the words to say, which is worse than showing
+           nothing: a presenter would read them out (2026-12-14). */
+        if (useLang !== 'en' && useLang !== 'ngk') return '';
         if (!terms.length) return '';
         return '<div class="xrPushSay">' +
           '<span class="xrPushK">Say it this way</span>' +
