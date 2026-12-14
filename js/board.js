@@ -108,7 +108,7 @@
                earlierOpen: false,
                open: null, push: null, pending: null, marked: {}, sent: loadSent(), read: loadRead(), expanded: {}, histOpen: false,
                actsOpen: false, termsOpen: false,
-               artLayer: 'observed', filtersOpen: false,
+               artLayer: 'observed', filtersOpen: false, sort: 'new', only: [],
                waLang: 'en', waEditing: false, waCustom: null };
 
 
@@ -192,30 +192,6 @@
 
   var ALERTS = buildAlerts();
 
-  /* Newest first. Every reading in this record is still standing, so severity
-     is not what separates them - the summary card at the top already names
-     every severe one. What a presenter needs from the list is what changed
-     since the last broadcast, so the list leads with the most recent and the
-     rest fold away. Ties go to the louder tone. */
-  function byRecency(list) {
-    return list.slice().sort(function (a, b) {
-      var fa = a.standing.from || '', fb = b.standing.from || '';
-      if (fa !== fb) return fa < fb ? 1 : -1;
-      if (b.sev !== a.sev) return b.sev - a.sev;
-      /* Same period, same severity: the reading that NAMES A DISTRICT goes
-         first (2026-12-12, Pradeep). This is the rail's real order, not
-         sortAlerts, which only picks the lead card and the wash. A
-         presenter opens this to find what is different where they
-         broadcast, so among readings that are equally recent and equally
-         bad, the one that was measured somewhere wins over the one that is
-         true everywhere. */
-      var ad = a.scope === 'district' ? 0 : 1;
-      var bd = b.scope === 'district' ? 0 : 1;
-      if (ad !== bd) return ad - bd;
-      return a.where.localeCompare(b.where);
-    });
-  }
-
   /* buildAlerts fans one reading out into one alert per district, which is
      what the map's pins and the old place cards needed: you had picked a
      place, so each reading appeared once inside it. A flat drawer has no
@@ -241,7 +217,43 @@
     return out;
   }
 
+  function arrivedAt(a) {
+    var t = new Date((a.standing && a.standing.arrived) || '');
+    return isNaN(t) ? 0 : t.getTime();
+  }
+
+  /* Two orders, and the reader picks (2026-12-14, Pradeep, after Gordon
+     Mwesigwa asked "how do we prioritise the newer alerts").
+
+     NEWEST is the default now. The board is a queue of what has come in,
+     and the first question somebody opening it has is what has come in
+     since they last looked. The New tag and the unread dot already answer
+     that per card; they did not answer it for the ORDER, so the newest
+     reading could sit ninth and be found last.
+
+     MOST SEVERE is kept, not deleted, because the argument for it is real:
+     burying "19 people in Kotido have died of hunger" under a normal
+     reading filed this morning is the worse mistake, and whoever is on air
+     during a famine wants that order. Making it a choice says which one is
+     running, which a fixed order never did. */
   function sortAlerts(list) {
+    if (state.sort === 'new') {
+      return list.slice().sort(function (a, b) {
+        var d = arrivedAt(b) - arrivedAt(a);
+        if (d) return d;
+        /* Same moment: severity breaks the tie, so a batch that brought both
+           a death toll and a normal reading still leads with the death toll. */
+        if (b.sev !== a.sev) return b.sev - a.sev;
+        /* Then the reading that NAMES A DISTRICT: a
+           presenter opens this to find what is different where they
+           broadcast, so among readings equally recent and equally bad, the
+           one measured somewhere beats the one true everywhere. */
+        var ad = a.scope === 'district' ? 0 : 1;
+        var bd = b.scope === 'district' ? 0 : 1;
+        if (ad !== bd) return ad - bd;
+        return a.where.localeCompare(b.where);
+      });
+    }
     return list.slice().sort(function (a, b) {
       /* Severity still decides first. Burying "19 people in Kotido have
          died of hunger" under "Normal conditions in Nabilatuk" because the
@@ -456,6 +468,11 @@
     var q = state.q.trim().toLowerCase();
     return ALERTS.filter(function (a) {
       if (state.cats.length && state.cats.indexOf(a.cat) === -1) return false;
+      /* New and unread are the two marks already on the cards. They filter
+         the way they read: New is about the READING and only time clears
+         it, unread is about the READER and only opening clears it. */
+      if (state.only.indexOf('new') > -1 && !isNew(a)) return false;
+      if (state.only.indexOf('unread') > -1 && state.read[a.key]) return false;
       if (q && hay(a).indexOf(q) === -1) return false;
       return true;
     });
@@ -482,7 +499,7 @@
 
   function paintRailLegacy() {
     var list = shown();
-    var filtering = !!(state.q.trim() || state.cats.length);
+    var filtering = !!(state.q.trim() || state.cats.length || state.only.length);
     var zones = Object.keys(GEO.zones);
     var lead = [];
     var rest = [];
@@ -542,7 +559,7 @@
       warn: lead ? shortOf(lead) : '',
       loud: !!(lead && LOUD[lead.tone]),
       more: mine.length > 1 ? mine.length - 1 : 0,
-      quiet: state.q || state.cats.length ? 'Nothing matching' : 'No reading recorded',
+      quiet: state.q || state.cats.length || state.only.length ? 'Nothing matching' : 'No reading recorded',
       cats: cats,
       video: SCENE_VIDEO[scene] || null,
       on: state.zone === z,
@@ -560,8 +577,37 @@
     return out;
   }
 
+  /* Three groups, labelled, because they are three different questions and
+     an unlabelled wall of chips makes them look like one (2026-12-14).
+     Sort picks ONE, show and category toggle MANY, and a reader can only
+     tell which is which if the groups are named. */
+  function filterGroup(k, chips) {
+    return '<div class="xrFilterGroup">' +
+      '<h4 class="xrFilterK">' + C.esc(k) + '</h4>' +
+      '<div class="xrFilterChips">' + chips + '</div>' +
+    '</div>';
+  }
+
   function paintFilters() {
-    var html = C.chip({
+    var sorts = [{ id: 'new', label: 'Newest' }, { id: 'sev', label: 'Most severe' }];
+    var sortHtml = sorts.map(function (o) {
+      return C.chip({
+        label: o.label, tone: 'outline',
+        selected: state.sort === o.id, onClick: true, data: { sort: o.id }
+      });
+    }).join('');
+
+    var nNew = ALERTS.filter(isNew).length;
+    var nUnread = ALERTS.filter(function (a) { return !state.read[a.key]; }).length;
+    var showHtml = [{ id: 'new', label: 'New', count: nNew },
+                    { id: 'unread', label: 'Unread', count: nUnread }].map(function (o) {
+      return C.chip({
+        label: o.label, count: o.count, tone: 'outline',
+        selected: state.only.indexOf(o.id) > -1, onClick: true, data: { only: o.id }
+      });
+    }).join('');
+
+    var catHtml = C.chip({
       label: 'All', count: ALERTS.length, tone: 'outline',
       selected: state.cats.length === 0, onClick: true, data: { cat: '*' }
     }) + ALL_CATS.map(function (c) {
@@ -575,7 +621,11 @@
         data: { cat: c }
       });
     }).join('');
-    $('#railFilters').innerHTML = html;
+
+    $('#railFilters').innerHTML =
+      filterGroup('Sort', sortHtml) +
+      filterGroup('Show', showHtml) +
+      filterGroup('Category', catHtml);
 
     /* The chips live behind a Filters button, the way Citizen puts them: a
        nine-chip wall above the list pushed the readings themselves below
@@ -587,8 +637,8 @@
     var btn = $('#railFilterBtn');
     if (btn) {
       btn.innerHTML = C.button({
-        label: state.cats.length ? 'Filters' : 'Filters',
-        count: state.cats.length || null,
+        label: 'Filters',
+        count: (state.cats.length + state.only.length) || null,
         icon: 'filter', size: 'md', variant: 'secondary',
         pressed: !!state.filtersOpen,
         data: { act: 'filters' }
@@ -672,7 +722,7 @@
     /* The tally counts what is on screen, never the whole record. A list
        showing seven rows under a figure of twenty looks like it is hiding
        thirteen. */
-    var filtered = state.cats.length || state.q.trim();
+    var filtered = state.cats.length || state.only.length || state.q.trim();
     var tallyEl = $('#railTally') || $('#stageTally');
     /* "Standing" was the right word when the rail held every reading. It
        holds the QUEUE now, so the same number under the same word would
@@ -695,9 +745,8 @@
     /* Citizen scrolls one flat list. The fold existed because the stage was
        a page you read; a drawer is a list you scan, so everything is open. */
     var LEAD = sorted.length;
-    var byNew = byRecency(sorted);
-    var lead = byNew.slice(0, LEAD);
-    var earlier = byNew.slice(LEAD);
+    var lead = sorted.slice(0, LEAD);
+    var earlier = sorted.slice(LEAD);
 
     $('#alertList').innerHTML = lead.map(function (a, i) {
       return C.alertRow(rowOf(a, i));
@@ -3205,6 +3254,24 @@
       var pin = e.target.closest('.xrPin');
       if (pin) {
         togglePop(pin.getAttribute('data-zone'), pin, pin.getAttribute('data-key'));
+        return;
+      }
+
+      var sortChip = e.target.closest('#railFilters [data-sort]');
+      if (sortChip) {
+        state.sort = sortChip.getAttribute('data-sort');
+        paintFilters(); paintRail(); paintStage(); closePop();
+        if (map) repaintMap();
+        return;
+      }
+
+      var onlyChip = e.target.closest('#railFilters [data-only]');
+      if (onlyChip) {
+        var o = onlyChip.getAttribute('data-only');
+        var oi = state.only.indexOf(o);
+        if (oi > -1) state.only.splice(oi, 1); else state.only.push(o);
+        paintFilters(); paintRail(); paintStage(); closePop();
+        if (map) repaintMap();
         return;
       }
 
