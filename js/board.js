@@ -2371,9 +2371,25 @@
     var shown = m;
     if (useLang === 'ngk' && mach) {
       var ml = mach.split('\n');
+      /* Line 4 is its OWN line (2026-12-14, Pradeep). The context used to
+         be every line from the third onward joined with a space, which
+         glued the thing to do onto the end of the context paragraph and
+         passed no action at all, so the card showed three lines where the
+         send had four.
+
+         The SENT text was never wrong: PUSH_TEXT uses the draft's own
+         newlines. It was the PREVIEW that disagreed with it, which is
+         worse than either being wrong on its own, because the preview is
+         the thing somebody checks before they press.
+
+         message_lines() writes three lines or four, so a draft with no
+         line 4 leaves the action empty rather than falling back to the
+         English one: a message that is Ngakarimojong for three lines and
+         English for the fourth is not one anybody can read aloud. */
       shown = { title: ml[0] || m.title,
                 place: ml[1] || m.place,
-                context: ml.slice(2).join(' ') || m.context,
+                context: ml[2] || m.context,
+                action: ml[3] || '',
                 url: m.url };
     }
 
