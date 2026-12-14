@@ -133,7 +133,7 @@ window.KARAMOJA = {
         'The rains now arriving will help pasture, but prepare for flooding on low ground.'
       ],
       actions: [
-        ['Clear drains now. Low ground floods fast once rain sets in. Fire and rescue: 0800 121 222.', 'Karamoja News, ICPAC'],
+        ['Clear drains now, before low ground floods. Fire and rescue: 0800 121 222.', 'Karamoja News, ICPAC'],
         ['Take thin or weak children for a health check.', 'Save the Children']
       ]
     },
@@ -497,7 +497,7 @@ window.KARAMOJA = {
       { id: 's-stock', arrived: '2026-11-18T09:00:00+03:00', from: '2026-10', to: null, basis: 'started', tone: 'warning', cat: 'stock',
         label: 'Get herds vaccinated before the rains',
         body: 'Animals are the main livelihood here. Wet ground spreads disease and losing them now means no income through 2027.',
-        act: ['Ask your sub-county which water points have been repaired and when the next vaccination round is.', 'FAO GIEWS'],
+        act: ['Ask your sub-county which water points work now. Ask when vaccination comes next.', 'FAO GIEWS'],
         src: 'FAO GIEWS anticipatory actions, via the SERVIR Uganda hotspot analysis' },
       { id: 's-normal', arrived: '2026-10-30T10:35:00+03:00', from: '2026-09', to: null, basis: 'recorded', tone: 'normal', cat: 'dry',
         districts: ['nabilatuk', 'nakapiripirit'],

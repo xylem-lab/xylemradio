@@ -16,7 +16,10 @@ PROTO = ROOT
 SEVERITY_WORDS = r'moderate|mild|severe|normal conditions'
 
 BANS = {
-  8:  (r'\b(projected|projects|projection|estimated|stands|anticipated)\b', 'statistical framing'),
+  # `stands` is banned for "stands at 45%", the figure dressed as a verb.
+  # "stands up to dry spells" is a different verb entirely, and the gate
+  # only ever met it once line 4 started being checked.
+  8:  (r'\b(projected|projects|projection|estimated|stands(?! up\b)|anticipated)\b', 'statistical framing'),
   9:  (r'\b(IPC|ENSO|ICPAC|FEWS ?NET|WFP|NGO|WMO)\b|\b[A-Z]{3,}\b', 'acronym'),
   10: (r'analysis covering|reading stands|script records|on record|\bestablished\b|'
        r'\bprojected\b|\bacute\b|sub-region|moisture deficit', 'report-speak'),
@@ -176,12 +179,66 @@ def check_reading(r):
         check_shared(txt, where)
         check_bans(txt, where)
 
-def check_message(r, region='Uganda'):
+# The actionable verbs of gate 14, plus Build and Plant, which the readings
+# have always used and the note never listed. The list is the point, not its
+# length: a line 4 that opens on a noun is a description, not an instruction.
+ACTION_VERBS = r'^(Check|Move|Protect|Clear|Take|Ask|Share|Plan|Plant|Build)\b'
+
+
+def line_four(r, districts):
+    """The instruction a listener actually hears, resolved the way board.js
+    resolves it: a district's own action wins over the reading's, because
+    advice for a named place beats advice for the region.
+
+    This function exists because the gates spent months checking a key that
+    was never there. `check_message` read `r['action']`; the readings carry
+    `act`, a [text, source] pair, and the districts carry their own. So
+    gates 2, 5 and 14 ran against None on every reading, passed, and
+    reported a clean sweep. Line 4 is the line that tells somebody what to
+    do, and it was the one line nothing checked.
+    """
+    for z in (r.get('districts') or []):
+        d = next((x for x in districts if x.get('id') == z), None)
+        if d and d.get('actions'):
+            return d['actions'][0][0]
+    act = r.get('act') or r.get('action')
+    if isinstance(act, (list, tuple)) and act:
+        return act[0]
+    return act if isinstance(act, str) else None
+
+
+def check_action_line(text, where):
+    """Gates 3, 6, 14, 23 and the shared bans on line 4.
+
+    The note says gates 3 and 6 govern "lines 3 to 4" and they were applied
+    to line 3 alone. Read per line, not as a pair: a 24-word body followed
+    by a 24-word instruction is two readable lines, and summing them would
+    fail every reading in the file.
+    """
+    if not (text or '').strip():
+        return
+    sents = sentences(text)
+    if not 1 <= len(sents) <= 2:
+        fail(3, where, text, '%d sentences, must be 1 or 2' % len(sents))
+    if len(words(text)) > 24:
+        fail(3, where, text, '%d words, max 24' % len(words(text)))
+    for sen in sents:
+        if len(words(sen)) > 14:
+            fail(6, where, sen, '%d words, max 14' % len(words(sen)))
+        if len(words(sen)) > 20:
+            fail(23, where, sen, 'too long to read aloud in 8 s')
+    if not re.match(ACTION_VERBS, text):
+        fail(14, where, text, 'line 4 does not open on an actionable verb')
+    check_shared(text, where)
+    check_bans(text, where)
+
+
+def check_message(r, districts=(), region='Uganda'):
     """Gates 2 and 5 on the assembled WhatsApp message."""
     place = ('Across Karamoja' if not r.get('districts')
              else r['districts'][0].title())
     lines = [r['label'], place + ', ' + region, r['body']]
-    act = r.get('action')
+    act = line_four(r, districts)
     if isinstance(act, str) and act.strip():
         lines.append(act)
     lines += ['', 'See more: https://bensonkenduiywo.github.io/EA_OND/#uganda']
@@ -198,25 +255,53 @@ def check_message(r, region='Uganda'):
             fail(5, W, ln, 'URL inside lines 1 to 4')
 
 def load(staged=None):
+    """The readings AND the districts, because line 4 can come from either.
+
+    --staged still accepts a bare array of readings, which is what the live
+    pipeline passes: those entries are region-wide, so no district action
+    can outrank them and an empty district list is the right answer. A dict
+    with both keys is accepted too, for a staged run that wants the whole
+    picture.
+    """
     if staged:
-        return json.load(open(staged))
+        data = json.load(open(staged))
+        if isinstance(data, dict):
+            return data.get('standing', []), data.get('districts', [])
+        return data, []
     js = ('global.window={};require(%r);'
           'const K=global.window.KARAMOJA;'
-          'console.log(JSON.stringify(K.timeline.standing));'
+          'console.log(JSON.stringify({standing: K.timeline.standing,'
+          ' districts: K.districts || []}));'
           % os.path.join(PROTO, 'js', 'data.js'))
     out = subprocess.run(['node', '-e', js], capture_output=True, text=True)
     if out.returncode:
         print(out.stderr); sys.exit(2)
-    return json.loads(out.stdout)
+    data = json.loads(out.stdout)
+    return data['standing'], data['districts']
 
 def main():
     staged = None
     if '--staged' in sys.argv:
         staged = sys.argv[sys.argv.index('--staged') + 1]
-    rows = load(staged)
+    rows, districts = load(staged)
     for r in rows:
         check_reading(r)
-        check_message(r)
+        check_message(r, districts)
+
+    # Every line 4 in the file, each checked once. A district action is
+    # shared by every reading in that district, so checking it per reading
+    # would report one wrong line nine times and bury the other eight.
+    seen = set()
+    for r in rows:
+        act = (r.get('act') or [None])[0]
+        if isinstance(act, str) and act not in seen:
+            seen.add(act)
+            check_action_line(act, 'act[%s]' % r['id'])
+    for d in districts:
+        for i, a in enumerate(d.get('actions') or []):
+            if a and isinstance(a[0], str) and a[0] not in seen:
+                seen.add(a[0])
+                check_action_line(a[0], 'act[%s.%d]' % (d.get('id'), i))
 
     if '--json' in sys.argv:
         print(json.dumps([{'gate': g, 'where': w, 'why': y, 'text': t}
