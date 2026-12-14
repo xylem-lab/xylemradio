@@ -860,7 +860,136 @@
      Kaabong, Moroto and Abim a second time underneath. Outside Karamoja the
      ground is left unnamed on purpose: this board is about nine districts,
      and the land around them is context, which is shape, not a gazetteer. */
-  var DROP = /^(building|aeroway|railway|road_area_pier|road_pier|highway|label_|airport|water_name|waterway_line_label)/;
+  var DROP = /^(building|aeroway|railway|road_area_pier|road_pier|highway|airport|water_name|waterway_line_label)/;
+
+  /* ---- The Karamoja outline ---------------------------------------------
+
+     One line around all nine districts, so the sub-region reads as a thing
+     rather than as nine shapes that happen to touch. Without it the board
+     drew district edges at the same weight as every other border on the
+     map, and nothing on screen said where Karamoja stopped and the rest of
+     Uganda, or Kenya, began.
+
+     It is DISSOLVED from the nine rings rather than drawn by hand or
+     shipped as a tenth polygon, because a hand-drawn outline is a second
+     source of truth that drifts the first time a district boundary is
+     corrected. The nine rings share their vertices exactly along shared
+     borders (measured 2026-12-14: 451 edges, 141 of them appearing in two
+     districts and none in more), so an edge that appears ONCE is on the
+     outside and an edge that appears twice is internal. Keep the first,
+     drop the second, chain what is left.
+
+     Chaining is done edge-wise, not vertex-wise. Eleven vertices are
+     tripoints where three districts meet, and the outline passes through
+     each of those twice, giving it four edges at that node; a walk that
+     consumes VERTICES stops dead there and leaves the boundary in
+     seventeen pieces. Consuming edges instead closes it properly, and
+     yields one ring of 216 points plus seven slivers of under a ten
+     thousandth of its area, which are gaps in the source geometry rather
+     than real holes. The largest ring is the outline; the slivers go. */
+  var outlineCache = null;
+
+  function karamojaOutline() {
+    if (outlineCache) return outlineCache;
+    var Z = window.ZONES_LL && window.ZONES_LL.zones;
+    if (!Z) return (outlineCache = []);
+
+    var key = function (p) { return p[0].toFixed(9) + ',' + p[1].toFixed(9); };
+    var seen = {}, pt = {};
+    Z.forEach(function (z) {
+      var r = z.ring, i, a, b, e;
+      for (i = 0; i < r.length - 1; i++) {
+        a = key(r[i]); b = key(r[i + 1]);
+        pt[a] = r[i]; pt[b] = r[i + 1];
+        e = a < b ? a + '|' + b : b + '|' + a;
+        seen[e] = (seen[e] || 0) + 1;
+      }
+    });
+
+    var adj = {};
+    Object.keys(seen).forEach(function (e) {
+      if (seen[e] !== 1) return;                 /* internal: two districts */
+      var ab = e.split('|');
+      (adj[ab[0]] = adj[ab[0]] || []).push(ab[1]);
+      (adj[ab[1]] = adj[ab[1]] || []).push(ab[0]);
+    });
+
+    var used = {}, rings = [];
+    function edge(a, b) { return a < b ? a + '|' + b : b + '|' + a; }
+    Object.keys(adj).forEach(function (start) {
+      for (;;) {
+        var open = adj[start].filter(function (b) { return !used[edge(start, b)]; });
+        if (!open.length) break;
+        var cur = start, ring = [pt[start]];
+        for (;;) {
+          var nx = adj[cur].filter(function (b) { return !used[edge(cur, b)]; });
+          if (!nx.length) break;
+          used[edge(cur, nx[0])] = 1;
+          ring.push(pt[nx[0]]);
+          cur = nx[0];
+          if (cur === start) break;
+        }
+        if (ring.length > 3) rings.push(ring);
+      }
+    });
+
+    /* Shoelace, on lat/lon directly: the rings are only ever compared with
+       each other, so the projection does not matter and the units cancel. */
+    function area(r) {
+      var a = 0, i;
+      for (i = 0; i < r.length - 1; i++) {
+        a += r[i][1] * r[i + 1][0] - r[i + 1][1] * r[i][0];
+      }
+      return Math.abs(a / 2);
+    }
+    rings.sort(function (x, y) { return area(y) - area(x); });
+    return (outlineCache = rings.length ? rings[0] : []);
+  }
+
+  /* The label layers positron publishes that this board keeps. Named one by
+     one rather than by prefix, so a future positron release that adds
+     label_hamlet or label_suburb does not quietly put it on the map:
+     the list is the decision, and an unlisted layer is cut. */
+  var KEEP_LABEL = /^(label_country_[123]|label_state|label_city|label_city_capital|label_town)$/;
+
+  /* The nine names the board draws ITSELF, as pins, and therefore must not
+     also receive from the basemap (2026-12-14). Each is both a district and
+     its main town in OpenStreetMap, so the name can arrive on label_state
+     and again on label_town; filtering by NAME rather than by layer catches
+     both without having to know which class a given place carries.
+
+     Said twice, the name is worse than said once: the basemap's copy sits
+     at the town's real coordinates while ours sits at the district
+     centroid, so the two land a few pixels apart and read as two places
+     with one name. */
+  var OURS = ['Kotido', 'Kaabong', 'Moroto', 'Napak', 'Amudat',
+              'Nabilatuk', 'Nakapiripirit', 'Abim', 'Karenga'];
+
+  /* A country is the frame; a town is a landmark. They get different ink
+     and different weight, and neither competes with a pin. */
+  function labelLayer(l) {
+    var big = /country/.test(l.id);
+    l.minzoom = 0;
+    l.filter = ['all', l.filter || ['all'],
+      ['match', ['coalesce', ['get', 'name:latin'], ['get', 'name'], ''],
+        OURS, false, true]];
+    l.layout = Object.assign({}, l.layout, {
+      'text-size': big ? 13 : 11,
+      'text-padding': 6,
+      /* A basemap name never displaces a pin, so it yields rather than
+         fights: maplibre drops a label it cannot place, which is the
+         behaviour we want when a town sits under a reading. */
+      'text-allow-overlap': false,
+      'text-ignore-placement': false
+    });
+    l.paint = {
+      'text-color': cssVar(big ? '--map-ink' : '--map-ink-dim'),
+      'text-halo-color': cssVar('--map-ink-halo'),
+      'text-halo-width': 1.1,
+      'text-halo-blur': 0.4
+    };
+    return l;
+  }
 
   function buildStyle() {
     var land  = cssVar('--map-land');
@@ -869,19 +998,41 @@
 
     var st = JSON.parse(JSON.stringify(styleRaw));
 
-    /* Drop the sprite and the glyph font (2026-12-11). Every symbol layer is
-       cut below, so nothing needs either, and while maplibre was still
-       waiting on them the style never reported itself loaded: isStyleLoaded()
-       stayed false forever and every runtime call that checks it, setLayout
-       and setPaint included, threw "Style is not done loading". */
+    /* The SPRITE still goes; the GLYPHS now stay (2026-12-14).
+
+       On 2026-12-11 both were deleted together, because every symbol layer
+       was cut and a style left waiting on a font it never used never
+       reported itself loaded: isStyleLoaded() stayed false forever and
+       every runtime call that checks it, setLayout and setPaint included,
+       threw "Style is not done loading".
+
+       The names are back (Pradeep), so the fonts have to be. That old
+       failure was a style asking for a resource NO layer needed; here the
+       place labels genuinely need the three Noto stacks positron asks for,
+       and all three answer 200 from tiles.openfreemap.org. The sprite is a
+       different matter and is still dropped: it carries road shields and
+       airport marks, and every layer that would have drawn one is cut
+       below, so keeping it would reintroduce exactly the old bug. */
     delete st.sprite;
-    delete st.glyphs;
 
     st.layers = st.layers.filter(function (l) {
-      /* Every label goes, whatever it is called: a symbol layer on this
-         board is a name we did not choose and cannot place. */
-      return !(l.type === 'symbol' || DROP.test(l.id));
+      /* Labels we keep, and the reason we keep each one (2026-12-14).
+
+         Until today every symbol layer was cut, on the reasoning that a
+         name we did not place is a name we cannot vouch for. That holds for
+         a road or a stream. It does not hold for the frame: with nothing
+         named at all, the nine districts floated on blank ground and a
+         reader could not tell which country they were looking at, or that
+         Kenya is the land to the east. A board about nine districts still
+         has to say where the nine districts ARE.
+
+         So country, region and town or city names stay, and nothing else.
+         Villages go: at this zoom they are noise, and they are the class
+         most likely to land on top of a pin. */
+      if (l.type === 'symbol') return KEEP_LABEL.test(l.id);
+      return !DROP.test(l.id);
     }).map(function (l) {
+      if (l.type === 'symbol') return labelLayer(l);
       if (l.type === 'background') {
         l.paint = { 'background-color': land };
         return l;
@@ -1223,17 +1374,75 @@
         Object.assign({ interactive: false }, shapeStyle(z))).addTo(map);
     });
 
+    paintOutline();
     renderPins();
     /* Re-lay the pins whenever the zoom crosses a tier or moves districts
        far enough to stop colliding. Leaflet keeps each marker at its own
        latlng, so without this the map keeps whatever arrangement it was
        built with and the clustering would only ever be right at one zoom. */
     map.on('zoomend', function () {
+      paintRegionName();
       var sig = pinLayoutSig();
       if (sig === lastPinSig) return;
       lastPinSig = sig;
       renderPins();
     });
+  }
+
+  /* The outline, and the one word that says what it encloses -------------- */
+
+  var outlineShape = null, regionName = null;
+
+  function paintOutline() {
+    var ring = karamojaOutline();
+    if (!map || !ring.length) return;
+    if (outlineShape) { map.removeLayer(outlineShape); outlineShape = null; }
+    outlineShape = L.polygon(ring, {
+      interactive: false,
+      fill: false,
+      color: cssVar('--map-karamoja'),
+      weight: 1.6,
+      opacity: 1,
+      /* Round joins, because the dissolved ring carries every jog of nine
+         district borders and a mitre on a 2-degree turn throws a spike. */
+      lineJoin: 'round',
+      lineCap: 'round',
+      className: 'xrKaramojaEdge'
+    }).addTo(map);
+    paintRegionName();
+  }
+
+  /* The word Karamoja, only when the districts are too small to name
+     themselves (2026-12-14). Above SPREAD_AT each district carries its own
+     label and a region name over the top of them is a second answer to a
+     question already answered. Below it the districts collapse into
+     clusters, their names go, and without this the outline encloses nine
+     anonymous shapes. Same threshold as the pins, so the map never shows
+     both kinds of name at once or neither. */
+  function paintRegionName() {
+    if (!map) return;
+    var wide = SPREAD_AT !== null && map.getZoom() < SPREAD_AT;
+    if (!wide) {
+      if (regionName) { map.removeLayer(regionName); regionName = null; }
+      return;
+    }
+    if (regionName) return;
+    var Zc = (window.ZONES_LL && window.ZONES_LL.centroids) || {};
+    var ids = Object.keys(Zc);
+    if (!ids.length) return;
+    /* The mean of the nine district centroids, which is inside the shape
+       for a region this convex, where a bounding-box centre need not be. */
+    var lat = 0, lon = 0;
+    ids.forEach(function (i) { lat += Zc[i][0]; lon += Zc[i][1]; });
+    regionName = L.marker([lat / ids.length, lon / ids.length], {
+      interactive: false,
+      keyboard: false,
+      icon: L.divIcon({
+        className: 'xrRegionNameWrap',
+        html: '<span class="xrRegionName">Karamoja</span>',
+        iconSize: [0, 0]
+      })
+    }).addTo(map);
   }
 
   /* ---- Pins, and what happens to them as you zoom out --------------------
@@ -1387,6 +1596,10 @@
   }
 
   function repaintMap() {
+    /* The outline takes a token, so it has to be re-read on a theme flip
+       like every other painted thing here: a Leaflet path keeps the colour
+       string it was given, not the variable it came from. */
+    if (outlineShape) outlineShape.setStyle({ color: cssVar('--map-karamoja') });
     Object.keys(shapes).forEach(function (z) { shapes[z].setStyle(shapeStyle(z)); });
     Object.keys(markers).forEach(function (z) {
       var el = markers[z].getElement();
@@ -2199,6 +2412,7 @@
         editing: state.waEditing,
         rawText: PUSH_TEXT,
         action: shown.title, place: shown.place, context: shown.context,
+        act: shown.action,
         url: m.url, langNote: langNote
       }) +
 

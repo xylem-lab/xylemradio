@@ -22,7 +22,7 @@
    text lands, it wins and this file stops being read for that reading. */
 (function () {
   window.MACHINE_NGK = {
-    "auto-enso": "Epolok akipi nuka Pacific apakio nu.\nKotoma Karamoja, Uganda\nEputiput loegogong, keda +2.73. Ikaru ikwa ngun ayangaunitos edou loepol noi ne.",
+    "auto-enso": "Epedori akiru naepol ayaun ageunet naka 2027\nKotoma Karamoja, Uganda\nEputiput loegogong, keda +2.73. Ejaasi alupok nuikidioko ka aiboisio nu elomarete akipi losodit.\nKilacakinete irotin lu elosere akipi ka koanyanaar atuluru kwapekwana. Akim ka alakun: 0800 121 222.",
     "s-child": "Idwe ngulu edisiak 154,200 ekotosi akiyar ngina nyamat\nAneni a Karamoja, Uganda\nErae ngin atutubet ngina apolon akilo apaki ngina atubor.\nYau ngidwe ngulu epalag ka ngulu epalag neni a adekis aanyun.",
     "s-deaths": "Itunga 19 alo Kotido atwakata anguna ka etenge\nKotido, Uganda\nApotu inyamat kiyalolongi ne ilapio lu atuboros. Yau ngidwe ngulu epalag ka ngulu edisiak anguna ka akiyok ikes tokona.\nKingit etimu ngolo a ngangaleu alore aipejokin idiotunganan daadang ngini epalag nooi nyepedori alosit.",
     "s-declared": "Abu apugan kolimok atemar ejai awonite aiboisio ngun ikanyaongon\nKotoma Karamoja, Uganda\nIngarakinit akiro ngun adaun ilapio ikanyape ido edoluni ngikalia 300,000.\nKingit ekansulo kon kori eswaman ngolo ka angaleu epone loka aiwadikaun.",

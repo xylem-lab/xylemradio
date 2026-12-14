@@ -554,6 +554,66 @@
     '</span>';
   }
 
+  /* ---- Category, badged with severity -----------------------------------
+
+     ONE drawing, used by the rail row and by the map pin, which is the
+     whole point of it (2026-12-14, Pradeep). Before this the two disagreed:
+     a row showed a severity mark and the pin at the same reading showed a
+     category glyph, so the list and the map were two different pictures of
+     one set of facts and nothing matched across the gap. A presenter
+     working from the rail could not find the thing on the map.
+
+     Which picture wins was argued twice before and both answers were half
+     right. Category alone loses how bad it is. Severity alone loses the
+     subject, and the counter-argument on 2026-12-13 was that the row says
+     its subject in words one line down, so the glyph was repeating a label.
+     True for the ROW. Never true for the PIN, which has no room for words
+     at all, so the map had to carry both in one mark regardless.
+
+     Docker's corner badge settles it without choosing: the subject is the
+     icon, how bad it is rides on the corner. Nothing is dropped, the row
+     and the pin are the same object, and the badge is small enough that the
+     category still reads first, which is the right reading order for a
+     glyph sitting beside a headline that already states the severity word.
+
+     The badge carries the severity SHAPE, not just a colour: octagon,
+     triangle, circle, exactly as the standalone mark does, so it survives
+     a colour-blind reader and a screen in direct sun. */
+  function catSev(o) {
+    o = o || {};
+    var px = o.px || 28;
+    var box = o.box || px;
+    /* Sized off the SLOT, not the glyph. The badge sits on the corner of
+       the thing the reader sees as the object (on a pin, the circle), so a
+       badge measured against the glyph inside it comes out too small to
+       read a shape in. Half the slot (2026-12-14, Pradeep: "make sure the
+       severity icons are bigger"): at 0.40 the octagon and the triangle
+       were the same blob at arm's length from a shop-floor screen, and
+       the shape is the half of this mark that survives colour blindness. */
+    var badge = Math.max(14, Math.round(box * 0.50));
+    /* The pair is ONE image to a screen reader, never two: two labels read
+       as two things in a place a sighted reader sees one. And where the
+       mark sits inside a control that already names the reading in full,
+       as it does on a pin, it says nothing at all rather than announcing a
+       shorter, worse version of the label above it. */
+    var says = [o.catLabel, o.toneLabel].filter(Boolean).join(', ');
+    return '<span class="xrCatSev"' + attrs({
+      'data-tone': o.tone || 'info',
+      'data-cat': o.cat || 'gap',
+      'style': '--catsev: ' + px + 'px; --catsev-badge: ' + badge + 'px' +
+               '; --catsev-box: ' + box + 'px',
+      'role': says ? 'img' : null,
+      'aria-hidden': says ? null : 'true',
+      'aria-label': says || null,
+      'title': says || null
+    }) + '>' +
+      catIcon(o.cat, px) +
+      '<span class="xrCatSevBadge" aria-hidden="true">' +
+        sevIcon(o.tone, null, badge) +
+      '</span>' +
+    '</span>';
+  }
+
   /* ---- Slider ------------------------------------------------------------
      A continuous value you DRAG, which no other primitive here covers: the
      segmented switch picks one of a few, the stepper moves one unit at a
@@ -610,7 +670,15 @@
          that jumps is a pin you cannot aim at. Drawn only for a live
          reading, so a quiet map stays still. */
       (o.live ? '<span class="xrPinRadar" aria-hidden="true"></span>' : '') +
-      catIcon(o.cat, 20) +
+      /* The pin's own aria-label already says the district, the category and
+         the severity in words, so the mark inside it is decorative here and
+         must not announce a second, shorter version of the same thing. */
+      /* 32, not 36. The pin is 36px BORDER-BOX with a 2px border, so its
+         content box is 32: a 36px mark inside it overflows right and down
+         rather than centring, which put every glyph 2px off centre in its
+         circle (measured 2026-12-14). The badge still lands on the
+         circle's corner, because 32px is exactly where the ring is. */
+      catSev({ cat: o.cat, tone: o.tone, px: 20, box: 32 }) +
     '</button>';
   }
 
@@ -1060,6 +1128,18 @@
           '<p class="waAction">' + esc(o.action || '') + '</p>' +
           '<p class="waPlace">' + esc(o.place || '') + '</p>' +
           '<p class="waContext">' + esc(o.context || '') + '</p>' +
+          /* LINE 4, the thing to do (2026-12-14). The card had four slots
+             and none of them was this one: `waAction` holds the headline
+             despite its name, so the preview rendered what is happening,
+             where, and what it means, and stopped. messageText() has always
+             put the action into the text that actually goes out, so a
+             presenter reviewed three lines and broadcast four.
+
+             That was survivable while line 4 was generic advice. It stopped
+             being survivable the day the line started carrying a phone
+             number: a number nobody can see before sending is a number
+             nobody can check. */
+          (o.act ? '<p class="waDo">' + esc(o.act) + '</p>' : '') +
           '<p class="waMore">See more: ' + esc(o.url || '') + '</p>' +
         '</div>';
 
@@ -1336,7 +1416,7 @@
     segmented: segmented, toolbar: toolbar, SIZES: SIZES,
     navItem: navItem, defRow: defRow, factRow: factRow,
     disclosure: disclosure, scrubber: scrubber,
-    catIcon: catIcon,
+    catIcon: catIcon, catSev: catSev,
     slider: slider, sevIcon: sevIcon, alertRow: alertRow, mapPin: mapPin,
     mapPinGroup: mapPinGroup, mapCluster: mapCluster, CAT_ICONS: CAT_ICONS,
     placeCard: placeCard, searchBox: searchBox, summaryCard: summaryCard,

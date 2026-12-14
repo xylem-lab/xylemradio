@@ -634,6 +634,19 @@
   --map-edge:   rgba(255, 255, 255, 0.72);
   --map-focus:  rgba(255, 255, 255, 0.34);
 
+  /* The HALO behind a basemap name (2026-12-14). --map-ink and
+     --map-ink-dim already exist further down this file and are what the
+     names are set in; only the halo is new, and it is the one piece the
+     ink cannot supply. The halo is always the LAND, never the text, which
+     is what keeps a name legible where it crosses a border or a river. */
+  --map-ink-halo: rgba(0, 0, 0, 0.55);
+
+  /* The sub-region's own edge. Heavier than --map-edge and brighter,
+     because it is the one boundary on this map that is the SUBJECT rather
+     than the furniture: nine districts the board reports on, against a
+     Uganda and a Kenya it does not. */
+  --map-karamoja: rgba(255, 255, 255, 0.92);
+
   /* Motion. A pin lands; a sheet rises. Different jobs, different curves. */
   --dur-pop:  520ms;
   --dur-rise: 460ms;
@@ -693,6 +706,12 @@
      its ground, not lighter. */
   --map-edge:   rgba(0, 0, 0, 0.55);
   --map-focus:  rgba(0, 0, 0, 0.36);
+
+  /* Light inverts the halo with the ground: a dark name with a white halo
+     on a near white canvas is the same contract as a white name with a
+     dark halo on charcoal. */
+  --map-ink-halo: rgba(255, 255, 255, 0.75);
+  --map-karamoja: rgba(0, 0, 0, 0.78);
 }
 
 /* Map tone washes. These sit as a SECOND path over the solid land fill, so

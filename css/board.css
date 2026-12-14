@@ -1434,6 +1434,14 @@ html, body {
   color: var(--text-primary);
 }
 
+/* Line 4 reads like the line above it: it is one of the four a listener
+   hears, not a footnote about them. */
+.waDo {
+  font-size: var(--air-name);
+  line-height: var(--leading-read);
+  color: var(--text-primary);
+}
+
 .waMore {
   font-size: var(--air-meta);
   color: var(--link);
@@ -3451,3 +3459,102 @@ body[data-sheet="true"] { overflow: hidden; }
 }
 
 #popList .xrAlertMore { display: none; }
+
+/* ---- The Karamoja outline and its name --------------------------------
+   The outline's colour is set on the path in board.js, because it comes
+   from a token that changes with the theme and Leaflet writes `stroke`
+   as an attribute. What belongs here is only what CSS does better: the
+   dash-free, non-interactive behaviour, and the name itself. */
+
+.xrKaramojaEdge { pointer-events: none; }
+
+/* The region name is drawn as a Leaflet divIcon of zero size, so it has
+   to centre itself on its own anchor rather than relying on an icon box.
+   Letter-spacing, not capitals: the label is a place, and the board sets
+   place names in sentence case like every other name on it. */
+.xrRegionNameWrap { pointer-events: none; background: none; border: 0; }
+
+.xrRegionName {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--map-ink);
+  /* The same halo contract the basemap names use: the halo is the LAND,
+     so the word stays legible wherever the outline runs under it. */
+  text-shadow:
+     0 0 3px var(--map-ink-halo),
+     0 0 3px var(--map-ink-halo),
+     0 0 6px var(--map-ink-halo);
+}
+
+/* ---- Category, badged with severity -----------------------------------
+   One object in two places (2026-12-14): the rail row at 28px and the map
+   pin at 20px. Everything scales off --catsev, set per instance in
+   components.js, so the badge holds the same proportion in both and the
+   pair never reads as two different components.
+
+   The badge is NOT inside the glyph's box: it overhangs the corner, the
+   way Docker's warning badge does, so the category icon keeps its full
+   size instead of shrinking to make room for a mark about it. */
+.xrCatSev {
+  position: relative;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* The SLOT, which is not always the glyph: a rail row reserves 36px and
+     centres a 28px mark in it, so the row's text column keeps the left
+     edge it has always had. Written as its own variable, set per instance
+     in components.js, because the alternative is a `.xrAlert .xrCatSev`
+     rule and the compliance gate reads any descendant of a pressable thing
+     as pressable itself, then asks this decorative mark for a 44x44 touch
+     boundary it has no use for. */
+  --catsev-box: var(--catsev, 28px);
+  width: var(--catsev-box);
+  height: var(--catsev-box);
+  /* The ring is the surface the badge is cut out of, so it has to be the
+     colour BEHIND the mark, not a colour of its own. A row sits on a card;
+     a pin sits on its own glass. Each sets this, and the badge needs to
+     know nothing about where it is. */
+  --catsev-ring: var(--bg-elevated);
+}
+
+.xrCatSev > .catGlyph { display: block; }
+
+.xrCatSevBadge {
+  position: absolute;
+  /* Hard into the GLYPH's corner, overhanging by about a sixth of the
+     badge, which is what makes it read as attached TO the icon rather than
+     as a second icon parked beside it. Measured off the glyph and not the
+     slot, so a 28px mark centred in a 36px slot still gets its badge on
+     its own corner instead of floating in the slot's empty margin. */
+  right: calc(var(--catsev-badge, 14px) * -0.28);
+  bottom: calc(var(--catsev-badge, 14px) * -0.28);
+  display: inline-flex;
+  width: var(--catsev-badge, 13px);
+  height: var(--catsev-badge, 13px);
+  /* xr-pill: the severity badge is a corner disc, not a control */
+  border-radius: var(--radius-full);
+  background: var(--catsev-ring);
+  /* THE GAP, which is the whole trick (2026-12-14, Pradeep, with Docker's
+     own icon as the reference). The badge does not touch the thing it is
+     badging: a ring of the surface colour is punched out around it, so the
+     two shapes stay separate instead of merging into one blob at 14px.
+     Without this ring the severity mark reads as part of the category
+     drawing rather than as a mark about it. */
+  box-shadow: 0 0 0 2.5px var(--catsev-ring);
+}
+
+.xrCatSevBadge .xrAlertSev,
+.xrCatSevBadge svg { display: block; width: 100%; height: 100%; }
+
+/* On a pin the surface behind the badge is the pin's own glass. */
+.xrPin .xrCatSev { --catsev-ring: var(--map-glass); }
+
+/* A read row dims the whole mark together, as it dimmed the bare one. */
+.rail .xrAlert:not([data-unread]) .xrCatSev { opacity: 0.55; }

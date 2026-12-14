@@ -113,7 +113,7 @@ window.KARAMOJA = {
         'Cash support and malnutrition treatment are running here. Ask your local council how to register.'
       ],
       actions: [
-        ['Take thin or weak children to the nearest health centre.', 'Save the Children'],
+        ['Take thin or weak children to the nearest health centre. Child helpline: 116.', 'Save the Children'],
         ['Ask your council how to sign up for government help.', 'WFP'],
         ['Move herds early. They are already going sooner than usual.', 'FEWS NET']
       ]
@@ -133,7 +133,7 @@ window.KARAMOJA = {
         'The rains now arriving will help pasture, but prepare for flooding on low ground.'
       ],
       actions: [
-        ['Clear drains now. Low ground floods fast once rain sets in.', 'Karamoja News, ICPAC'],
+        ['Clear drains now. Low ground floods fast once rain sets in. Fire and rescue: 0800 121 222.', 'Karamoja News, ICPAC'],
         ['Take thin or weak children for a health check.', 'Save the Children']
       ]
     },
@@ -152,7 +152,7 @@ window.KARAMOJA = {
         'Above-normal rain is likely through December. Good for pasture, but watch flood-prone ground.'
       ],
       actions: [
-        ['Protect your water stores and the water points your herds use.', null],
+        ['Protect your water stores and the water points your herds use. Water office: 0200 907 749.', null],
         ['Check low ground near you. It floods first when rain keeps on.', 'FEWS NET']
       ]
     },
@@ -208,7 +208,7 @@ window.KARAMOJA = {
         'Neighbouring districts are still in drought.'
       ],
       actions: [
-        ['Build water stores now, before the next dry months.', null]
+        ['Build water stores now, before the next dry months. Water office: 0200 907 749.', null]
       ]
     },
     {
@@ -225,7 +225,7 @@ window.KARAMOJA = {
         'Above-normal rain is still likely. Watch drainage and low ground.'
       ],
       actions: [
-        ['Clear your drains before the heavier rain arrives.', null]
+        ['Clear your drains before the heavier rain arrives. Fire and rescue: 0800 121 222.', null]
       ]
     },
     {
@@ -378,7 +378,7 @@ window.KARAMOJA = {
       { id: 's-dry', arrived: '2026-08-07T17:30:00+03:00', from: '2026-06', to: '2026-08', basis: 'started', tone: 'warning', cat: 'dry',
         label: 'No rain from June to August',
         body: 'Three dry months left water points low and pasture thin.',
-        act: ['Ask your local council which water points still work.', 'Broadcast script, November 2026'],
+        act: ['Ask your local council which water points still work. Water office: 0200 907 749.', 'Broadcast script, November 2026'],
         src: 'Uganda Ministry of Water and Environment' },
       { id: 's-declared', arrived: '2026-08-07T17:30:00+03:00', from: '2026-07', to: '2027-01', basis: 'started', tone: 'moderate', cat: 'dry',
         label: 'Government declared drought in all nine districts',
@@ -399,7 +399,7 @@ window.KARAMOJA = {
         districts: ['kotido'],
         label: '19 people in Kotido have died of hunger',
         body: 'Food ran out here months ago. Take thin or weak children for care now.',
-        act: ['Ask the village health team to visit anyone too weak to walk.', 'Broadcast script, November 2026'],
+        act: ['Ask the village health team to visit anyone too weak to walk. Health line: 0800 100 066.', 'Broadcast script, November 2026'],
         src: 'Daily Monitor, 21 October 2026' },
       /* The window ran to December until 2026-12-13. The SERVIR Uganda
          hotspot page's November update says the rains are expected to
@@ -411,7 +411,7 @@ window.KARAMOJA = {
       { id: 's-rain', arrived: '2026-11-06T15:20:00+03:00', from: '2026-10', to: '2027-02', basis: 'started', tone: 'info', cat: 'rain',
         label: 'Expect heavier rain than usual',
         body: 'The forecast says more rain than normal, running into early 2027.',
-        act: ['Clear drains and move herds off low ground.', 'ICPAC seasonal outlook'],
+        act: ['Clear drains and move herds off low ground. Fire and rescue: 0800 121 222.', 'ICPAC seasonal outlook'],
         src: 'ICPAC seasonal outlook, October to December, 63 percent chance. Extended window: SERVIR Uganda hotspot analysis, November update' },
 
       /* Karamoja is rated act now partly for being flood-prone, and a
@@ -425,7 +425,7 @@ window.KARAMOJA = {
       { id: 's-flood', arrived: '2026-11-20T09:00:00+03:00', from: '2026-10', to: null, basis: 'started', tone: 'warning', cat: 'aid',
         label: 'Supplies are being moved in before the rains',
         body: 'The government and Red Cross have mapped areas at risk of landslides and flooding.',
-        act: ['Ask your sub-county whether your area is on the mapped risk list.', 'Daily Monitor'],
+        act: ['Ask your sub-county if your area is on the risk list. Red Cross: 0800 211 088.', 'Daily Monitor'],
         src: 'Daily Monitor, 27 October 2026, via the SERVIR Uganda hotspot analysis' },
       /* A proper name belongs in the body, never the headline
          (2026-12-13, Pradeep, revising his own 2026-12-12 call).
@@ -470,7 +470,7 @@ window.KARAMOJA = {
         reading: true, short: 'Moderate drought',
         label: 'Moderate drought in Kotido and Kaabong',
         body: 'Water and pasture are worst here. This reading is from September, so check locally.',
-        act: ['Ask your local council which water points still have water.', 'Broadcast script, September 2026'],
+        act: ['Ask your local council which water points still have water. Water office: 0200 907 749.', 'Broadcast script, September 2026'],
         src: 'Broadcast script, September 2026' },
       { id: 's-mild', arrived: '2026-10-30T10:35:00+03:00', from: '2026-09', to: null, basis: 'recorded', tone: 'mild', cat: 'dry',
         districts: ['moroto', 'napak', 'amudat'],
@@ -527,7 +527,7 @@ window.KARAMOJA = {
       { id: 's-child', arrived: '2026-11-20T09:12:00+03:00', from: '2026-11', to: '2027-02', basis: 'started', tone: 'moderate', cat: 'health',
         label: '154,200 young children need hunger care',
         body: 'That is a quarter more than last season.',
-        act: ['Take thin or weak infants to a health centre for screening.', 'Save the Children'],
+        act: ['Take thin or weak infants to a health centre. Child helpline: 116.', 'Save the Children'],
         src: 'Save the Children, citing IPC' },
       { id: 's-support', arrived: '2026-09-25T12:00:00+03:00', from: '2026-07', to: '2027-01', basis: 'started', tone: 'info', cat: 'aid',
         districts: ['kotido', 'kaabong', 'moroto'],
@@ -549,15 +549,16 @@ window.KARAMOJA = {
 
       { id: "auto-enso",
         gen: true,
-        fetched: "2026-12-13T23:52:17Z",
-        arrived: "2026-12-13T23:52:17Z",
+        fetched: "2026-12-14T02:02:34Z",
+        arrived: "2026-12-14T02:02:34Z",
         from: "2026-12",
         to: null,
         basis: "recorded",
-        tone: "info",
+        tone: "warning",
         cat: "season",
-        label: "Pacific waters are warm this season",
-        body: "A strong El Nino, at plus 2.73. Years like it brought heavy rain here.",
+        label: "Heavy rain is likely into early 2027",
+        body: "A strong El Nino, at plus 2.73. Low ground and crossings flood first.",
+        act: ["Clear drains and check roofs now. Fire and rescue: 0800 121 222.", "Uganda Fire and Rescue Services"],
         src: "NOAA CPC Oceanic Nino Index, SON 2026" },
 
       /* ===== END LIVE ALERTS ===== */

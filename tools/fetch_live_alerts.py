@@ -218,22 +218,50 @@ def reliefweb_reading(item):
     }
 
 def enso_reading(o):
+    """The ocean reading, written as a thing to DO about the coming season.
+
+    It used to stop at "Pacific waters are warm this season", which is a
+    fact about an ocean far from here and asks nothing of anyone. A card
+    that reports a condition and names no act is one a presenter has to
+    invent an ending for on air. So the headline carries what it means
+    here, the body carries the figure and what years like it did, and the
+    act carries the precaution plus a number to ring.
+
+    The NAME still sits in the body and never the headline, per the
+    standing rule: a headline has to land on its own, and El Nino is a
+    handle the listener hears from government radio and the sub-county, so
+    dropping it would leave them unable to tie this to what everyone else
+    is calling it.
+    """
     warm = o['oni'] >= THRESHOLDS['oni_threshold']
-    # The name sits in the body, never the headline: a headline has to land on
-    # its own, and a proper noun is a handle the listener hears elsewhere.
+    strong = abs(o['oni']) >= 1.5
+    if warm:
+        label = 'Heavy rain is likely into early 2027'
+        body = ('A%s El Nino, at plus %.2f. Low ground and crossings flood first.'
+                % (' strong' if strong else '', o['oni']))
+        # Fire and Rescue, because the precaution here is drains and roofs
+        # and what goes wrong is water. The numbers were supplied by
+        # Pradeep on 2026-12-14; this script never looks one up.
+        act = ['Clear drains and check roofs now. Fire and rescue: 0800 121 222.',
+               'Uganda Fire and Rescue Services']
+    else:
+        label = 'Rain may fall short into early 2027'
+        body = ('A%s La Nina, at minus %.2f. Thin rain here means thin pasture.'
+                % (' strong' if strong else '', abs(o['oni'])))
+        act = ['Save water now and plan for less pasture. Water office: 0200 907 749.',
+               'Karamoja water and sanitation office, Moroto']
     return {
         'id': 'auto-enso', 'gen': True,
         'arrived': iso_now(), 'from': today().isoformat()[:7], 'to': None,
-        'basis': 'recorded', 'tone': 'info', 'cat': 'season',
-        # Not "above normal": gate 12 bans the weather-bureau abstraction, and
-        # it is right to. Nobody outside a met office hears a baseline in it.
-        'label': 'Pacific waters are %s this season' % ('warm' if warm else 'cool'),
-        'body': ('A%s El Nino, at plus %.2f. Years like it brought heavy rain here.'
-                 % (' strong' if o['oni'] >= 1.5 else '', o['oni']) if warm else
-                 'A La Nina, at minus %.2f. Years like it brought poor rain here.' % abs(o['oni'])),
+        'basis': 'recorded',
+        # A reading that tells someone to clear a drain is not an FYI. The
+        # tone follows the strength: a strong event earns the warning
+        # colour, a borderline one stays informational.
+        'tone': 'warning' if strong else 'info',
+        'cat': 'season',
+        'label': label, 'body': body, 'act': act,
         'src': 'NOAA CPC Oceanic Nino Index, %s %s' % (o['season'], o['year']),
     }
-
 
 # ------------------------------------------------------------------ detection
 
