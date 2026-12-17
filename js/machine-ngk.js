@@ -32,6 +32,11 @@
    text lands, it wins and this file stops being read for that reading. */
 (function () {
   window.MACHINE_NGK = {
+    "auto-dry-abim": "Emam akiru alo Abim adaun ngirwa 10\nAbim, Uganda\nEpedorete aiboisio nuka akipi ka aipit akitiya nguna aronok apaki ngina itiyaa ngun.\nKingit ekansulo kon ngolo eyai aiboisit ngina eringa isitiyaete akipi.",
+    "auto-dry-karenga": "Emam akiru alo Karenga adaun ngirwa 10\nKarenga, Uganda\nEpedorete aiboisio nguna a ngakipi ka nguna a ngikito akitiya nguna aronok apaki ngina itiyaa inges.\nKingit ekansulo kon ngolo a ngitunga ngulu eringa itiyae ngakipi.",
+    "auto-dry-kotido": "Emam edou alo Kotido adaun ngirwa 10\nKotido, Uganda\nEpedorete aiboisio nguna a ngakipi ka nguna a ngikito akitiya nguna aronok ani kiyatakinor ngun.\nKingit ekansulo kon ngolo eyai ngakipi nguna eringa itiyae.",
+    "auto-dry-nabilatuk": "Emam akiru alo Nabilatuk adaun ngirwa 10\nNabilatuk, Uganda\nEpedorete aiboisio nu akimuj ka akipi akiyengun apaki ngina itiyaa ngakiro ngun.\nKingit ekansulo kon ngolo eyai aiboisit ngina eringa itiyae.",
+    "auto-dry-napak": "Emam edou Napak adaun ngirwa 10\nNapak, Uganda\nEpedorete aiboisio nu akile ka akipi akitiya nguna aronok erae kiyatakinor ngun.\nKingit ekansulo kon ngolo eyai aiboisit ngina itiyae ngakipi.",
     "auto-enso": "Epedori akiru naepol ayaun ageunet naka 2027\nKotoma Karamoja, Uganda\nEputiput loegogong, keda +2.73. Ejaasi alupok nuikidioko ka aiboisio nu elomarete akipi losodit.\nKilacakinete irotin lu elosere akipi ka koanyanaar atuluru kwapekwana. Akim ka alakun: 0800 121 222.",
     "s-child": "Idwe ngulu edisiak 154,200 ekotosi akiyar ngina nyamat\nAneni a Karamoja, Uganda\nErae ngin atutubet ngina apolon akilo apaki ngina atubor.\nYanga ngidwe ngulu cicik kori ngulu epalag tooma aiboisit ngina angaleu. Etelekaaran ngolo ka idwe: 116.",
     "s-deaths": "Itunga 19 alo Kotido atwakata anguna ka etenge\nKotido, Uganda\nApotu inyamat kiyalolongi ne ilapio lu atuboros. Yau ngidwe ngulu epalag ka ngulu edisiak anguna ka akiyok ikes tokona.\nYanga ngidwe ngulu cicik kori ngulu epalag tooma aiboisit ngina eyai amukian. Etelebision ngolo a ngidwe: 116.",
