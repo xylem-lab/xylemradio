@@ -32,7 +32,6 @@
    text lands, it wins and this file stops being read for that reading. */
 (function () {
   window.MACHINE_NGK = {
-    "auto-dry-abim": "Emam akiru alo Abim adaun ngirwa 10\nAbim, Uganda\nEpedorete aiboisio nuka akipi ka aipit akitiya nguna aronok apaki ngina itiyaa ngun.\nKingit ekansulo kon ngolo eyai aiboisit ngina eringa isitiyaete akipi.",
     "auto-dry-karenga": "Emam akiru alo Karenga adaun ngirwa 10\nKarenga, Uganda\nEpedorete aiboisio nguna a ngakipi ka nguna a ngikito akitiya nguna aronok apaki ngina itiyaa inges.\nKingit ekansulo kon ngolo a ngitunga ngulu eringa itiyae ngakipi.",
     "auto-dry-kotido": "Emam edou alo Kotido adaun ngirwa 10\nKotido, Uganda\nEpedorete aiboisio nguna a ngakipi ka nguna a ngikito akitiya nguna aronok ani kiyatakinor ngun.\nKingit ekansulo kon ngolo eyai ngakipi nguna eringa itiyae.",
     "auto-dry-nabilatuk": "Emam akiru alo Nabilatuk adaun ngirwa 10\nNabilatuk, Uganda\nEpedorete aiboisio nu akimuj ka akipi akiyengun apaki ngina itiyaa ngakiro ngun.\nKingit ekansulo kon ngolo eyai aiboisit ngina eringa itiyae.",
