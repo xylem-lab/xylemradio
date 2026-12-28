@@ -787,14 +787,14 @@
         'data-tone': o.tone || 'unstated',
         'data-zones': (o.zones || []).join(' '),
         'aria-label': o.ariaLabel || ((o.places || 0) + ' districts, zoom in'),
+        /* --dy raises the body so the TAIL's tip lands on the group's
+           centroid: 18px of half-body plus the 4px the tail reaches past
+           it. A pin has no tail and sits centred on its own point. */
         'style': (o.delay ? '--in-delay:' + o.delay + 'ms;' : '') +
-                 '--dx:0px;--dy:0px'
+                 '--dx:0px;--dy:-22px'
       }) + '>' +
         '<span class="xrClusterN">' + (o.places || 0) + '</span>' +
       '</button>' +
-      '<span class="xrPinName" style="--name-y:22px">' +
-        esc((o.places || 0) + ' districts') +
-      '</span>' +
     '</span>';
   }
 

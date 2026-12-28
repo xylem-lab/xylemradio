@@ -1511,10 +1511,16 @@
      reading and a count, and districts whose circles would still collide
      merge into a cluster that zooms rather than opens.                     */
 
-  /* Wide enough for two CLUSTER circles, not two pins: a cluster is 44px
-     against a pin's 36, so two of them touching need 44 between centres
-     plus air. At 46 (sized for pins) a pair of clusters still collided at
-     one zoom. */
+  /* Wide enough for two CLUSTER circles, not two pins. This was derived
+     when a cluster was 44px against a pin's 36: 44 between centres plus
+     10 of air, and 46 (sized for pins) let a pair collide at one zoom.
+
+     A cluster is 36px now and carries no label, so the same arithmetic
+     gives 46 and this could come down. It is left at 54 deliberately: the
+     number was arrived at by looking at a real pair at a real zoom, and
+     nobody has looked since. Over-merging shows fewer circles than it
+     needs to; under-merging overlaps them, which is the failure this
+     constant exists to prevent. Re-measure before lowering it. */
   var CLUSTER_PX = 54;
   var SPREAD_AT = null;    /* set from HOME_ZOOM once fitBounds has run */
   var lastPinSig = '';

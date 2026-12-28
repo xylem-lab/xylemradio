@@ -942,6 +942,17 @@
   /* The strip a flag's two letters sit on. Dark in both themes, because it
      is over a flag rather than over the page. */
   --scrim-code:       rgba(10, 13, 17, 0.72);
+
+  /* A cluster marker is SOLID, and the count reverses out of it
+     (2026-12-27, Pradeep, off Beli and Expedia). Both are fixed in both
+     themes, because the fill is dark in both: the marker is told from the
+     map by its 2px --map-glass-stroke, which does flip, not by its fill.
+     --cluster-shade is what the tone is mixed toward in board.css to reach
+     that darkness. 55% of the hue clears 4.5:1 for white on every tone in
+     both themes; the raw --lvl-* hues do not, and white on the amber one
+     lands near 2:1. */
+  --cluster-ink:      #FFFFFF;
+  --cluster-shade:    #0B0B0B;
 }
 
 [data-ds="v1"][data-theme="light"] {

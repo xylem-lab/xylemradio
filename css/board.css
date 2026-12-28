@@ -3424,18 +3424,51 @@ body[data-sheet="true"] { overflow: hidden; }
    than 36 because it stands for more than one thing and is the one target
    on the map you are meant to find before you can read anything.
 
-   It is still deliberately NOT severity-filled. A filled circle is a
-   reading, and this is a lid over several; the tone rides the ring and the
-   halo, which says "something serious is under here" without claiming to
-   be the thing itself. */
+   Severity-FILLED since 2026-12-27 (Pradeep, off Beli and Expedia), which
+   reverses the paragraph above. It was a glass body carrying a tone ring
+   and two spreading tone halos, and the halos are what made it read as
+   decoration rather than as a control: a soft bloom round a number is the
+   one thing no shipping map does. Twenty map screens were checked and not
+   one drew a halo, and not one said the count twice.
+
+   So: solid tone fill, the count reversed out in --cluster-ink, a tail
+   that points at the group, and nothing else. The tail is what now says
+   "this is not a reading" in place of the unfilled body. It also drops
+   from 44px to 36, the same as a pin, because a saturated fill is already
+   the loudest thing on a grey basemap and 44 was colliding with the
+   basemap's own place names.
+
+   The fill is the tone mixed 55% toward --cluster-shade rather than the
+   raw --lvl-* hue. White on the raw hues fails: the amber one lands near
+   2:1, and this board is read on a phone in full sun. */
 .xrCluster {
   --cl-ink: var(--lvl-unstated);
-  width: 44px;
-  height: 44px;
-  box-shadow:
-    0 0 0 5px color-mix(in srgb, var(--cl-ink) 20%, transparent),
-    0 0 0 10px color-mix(in srgb, var(--cl-ink) 8%, transparent),
-    var(--shadow-popover);
+  --cl-fill: color-mix(in srgb, var(--cl-ink) 55%, var(--cluster-shade));
+  width: 36px;
+  height: 36px;
+  background: var(--cl-fill);
+  /* The glass blur belongs to a translucent body. This one is opaque, and
+     leaving the blur on costs a compositor layer per cluster for nothing. */
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  color: var(--cluster-ink);
+  box-shadow: var(--shadow-popover);
+}
+
+/* The tail. ::after is already the 44px glove boundary on every .xrPin, so
+   this is ::before. mapCluster() offsets the body up by --dy so the tip
+   lands on the group's centroid rather than its middle. */
+.xrCluster::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 0;
+  height: 0;
+  transform: translate(-50%, -3px);
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 7px solid var(--cl-fill);
 }
 
 .xrCluster[data-tone="moderate"] { --cl-ink: var(--lvl-moderate); }
@@ -3445,19 +3478,12 @@ body[data-sheet="true"] { overflow: hidden; }
 .xrCluster[data-tone="info"]     { --cl-ink: var(--lvl-info); }
 .xrCluster[data-tone="unstated"] { --cl-ink: var(--lvl-unstated); }
 
-.xrCluster:hover {
-  box-shadow:
-    0 0 0 6px color-mix(in srgb, var(--cl-ink) 28%, transparent),
-    0 0 0 12px color-mix(in srgb, var(--cl-ink) 12%, transparent),
-    var(--shadow-popover);
-}
-
 .xrClusterN {
   font-size: 15px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
-  color: var(--text-primary);
+  color: var(--cluster-ink);
 }
 
 /* ---- New, and unread ---------------------------------------------------
