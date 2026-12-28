@@ -40,6 +40,20 @@ END = '/* ===== END LIVE ALERTS ===== */'
 DRY = '--dry-run' in sys.argv
 TIMEOUT = 45
 
+# Machine Ngakarimojong is OFF (2026-12-27, Pradeep). Sunbird's Karamojong
+# scored 1 clear hit and 11 misses against Gordon's own 15 workshop terms
+# (notes/api-vs-gordon-wordlist.md), and js/board.js no longer reads
+# MACHINE_NGK, so translating here would call a paid API to write a file
+# nothing displays. The key had also been returning 401 on every run since
+# at least 21 Dec, which left the Kotido line saying 10 days while the
+# English said 20.
+#
+# Flip this back to True the day the vocabulary is good enough, or point
+# translate() at a better model. Nothing else has to change: a speaker's
+# ngk on a standing reading has always won over the machine, and still
+# does. Kiswahili is unaffected; it was never written from here.
+MACHINE_NGK = False
+
 # ---------------------------------------------------------------- thresholds
 # Every number the script decides on lives here. Changing a trigger is a change
 # to this dict, never to the logic below it.
@@ -166,7 +180,11 @@ def dry_reading(did, name, days, upto):
         'arrived': iso_now(), 'from': upto[:7], 'to': None,
         'basis': 'recorded', 'tone': 'warning', 'cat': 'dry',
         'districts': [did],
-        'label': 'No rain in %s for %d days' % (name, days),
+        # Past tense, not a window. "No rain in Kotido for 20 days" reads as
+        # a forecast to an English speaker, and a presenter says this sentence
+        # out loud. The count is backwards: days already elapsed under the
+        # threshold, up to `upto` (2026-12-27, Pradeep).
+        'label': '%s has had no rain for %d days' % (name, days),
         'body': 'Water points and pasture come under strain when this runs on.',
         'act': ['Ask your local council which water points still work.',
                 'Open-Meteo'],
@@ -474,11 +492,31 @@ def main():
     for s in failed_sources:
         print('  SOURCE DOWN, carried forward: %s' % s)
 
-    # A speaker's Ngakarimojong outlives the reading it was written for.
+    # A down source is not a normal day, and until 2026-12-27 it read as
+    # one. reliefweb had been down on every single run since the pipeline
+    # shipped, because RELIEFWEB_APPNAME was never set, and every run
+    # still reported success. Carrying a source forward keeps the board
+    # current, which is right; reporting that as a clean run is not. The
+    # script still writes and the workflow still commits, so the board
+    # does not go stale while this is red. Only the exit code changes.
+    status = 3 if failed_sources else 0
+
+    # A speaker's Ngakarimojong outlives the reading it was written for, and
+    # so does the moment the reading first landed. Until 2026-12-27 every
+    # builder stamped 'arrived': iso_now() and nothing carried the old value
+    # back, so a reading that had stood for eleven days was restamped with
+    # today's date every morning. The board sorts by `arrived` and isNew()
+    # reads it, so every generated reading sat permanently at the top wearing
+    # a permanent New badge: the Kotido dry spell read as though it had landed
+    # that morning when it had been counting up since 17 Dec. `fetched` is the
+    # field that means "as of now". `arrived` means "first seen", and only one
+    # of the two may move.
     for r in fresh:
         old = previous.get(r['id'])
         if old and old.get('ngk'):
             r['ngk'] = old['ngk']
+        if old and old.get('arrived'):
+            r['arrived'] = old['arrived']
         r['fetched'] = iso_now()
 
     # --- the gate, before anything is written ------------------------------
@@ -499,13 +537,13 @@ def main():
     gone = sorted(set(before) - set(after))
     if not changed and not gone:
         print('nothing changed')
-        return 0
+        return status
     print('new or changed: %s' % (', '.join(changed) or 'none'))
     print('no longer standing: %s' % (', '.join(gone) or 'none'))
 
     if DRY:
         print('dry run, nothing written')
-        return 0
+        return status
 
     write_block(sorted(kept, key=lambda r: r['id']))
     r = subprocess.run(['node', '--check', DATA], capture_output=True, text=True)
@@ -517,7 +555,9 @@ def main():
     for i in list(live) + list(held):
         if i.startswith('auto-') and i not in after:
             live.pop(i, None); held.pop(i, None)
-    for rid in changed:
+    if not MACHINE_NGK:
+        print('  machine Ngakarimojong is off; no translation attempted')
+    for rid in (changed if MACHINE_NGK else []):
         r = next(x for x in kept if x['id'] == rid)
         if r.get('ngk'):
             continue
@@ -531,6 +571,6 @@ def main():
         print('  translated %s%s' % (rid, '' if g['ok'] else ' (held, failed a gate)'))
     write_machine(live, held)
     print('wrote js/data.js and js/machine-ngk.js')
-    return 0
+    return status
 
 sys.exit(main())

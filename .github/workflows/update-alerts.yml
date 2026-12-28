@@ -38,21 +38,45 @@ jobs:
         with:
           python-version: '3.11'
 
+      # Exit codes, captured rather than thrown, so that one dead source
+      # cannot stop the board updating:
+      #   0  clean run
+      #   3  a source was down. What the run DID get is sound and gets
+      #      committed; the job goes red at the end so the outage is seen.
+      #   *  the script refused to finish. Nothing is committed.
+      # Before 2026-12-27 a down source printed one line and the run reported
+      # success, which is how reliefweb stayed down from the day this shipped
+      # without anyone noticing, and how a dead Sunbird key left the Kotido
+      # reading saying 10 days in Ngakarimojong while the English said 20.
       - name: Fetch live alerts
+        id: fetch
         env:
-          # Never hardcoded. An unset key is not an error: the script skips the
-          # translation step and says so, leaving the English reading in place.
+          # Never hardcoded. Unused while MACHINE_NGK is False in the script:
+          # machine Ngakarimojong is off, so nothing is translated.
           SUNBIRD_API_KEY: ${{ secrets.SUNBIRD_API_KEY }}
           # ReliefWeb v2 refuses unregistered callers. Request an appname at
-          # https://apidoc.reliefweb.int/#appname and add it as a secret; until
-          # then the run skips that source by name in the log.
+          # https://apidoc.reliefweb.int/#appname and add it as a secret. Until
+          # then that source is down on every run and every run ends red, which
+          # is the honest reading: this board has never once carried a
+          # ReliefWeb report.
           RELIEFWEB_APPNAME: ${{ secrets.RELIEFWEB_APPNAME }}
-        run: python3 tools/fetch_live_alerts.py
+        run: |
+          set +e
+          python3 tools/fetch_live_alerts.py
+          code=$?
+          set -e
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "fetch_live_alerts.py exited $code"
 
+      # Only when the script finished. On any other code it may have written a
+      # partial or unparseable data.js, and that must not reach the gates or
+      # the commit.
       - name: Check the copy gates on what was written
+        if: steps.fetch.outputs.code == '0' || steps.fetch.outputs.code == '3'
         run: python3 tools/check_copy.py
 
       - name: Commit if anything changed
+        if: steps.fetch.outputs.code == '0' || steps.fetch.outputs.code == '3'
         run: |
           if [ -z "$(git status --porcelain js/data.js js/machine-ngk.js)" ]; then
             echo "no change, nothing to commit"
@@ -63,3 +87,14 @@ jobs:
           git add js/data.js js/machine-ngk.js
           git commit -m "Live alerts for $(date -u +%Y-%m-%d)"
           git push
+
+      # Last, so the board is already written and pushed before the job fails.
+      - name: Fail the run if anything was wrong
+        if: steps.fetch.outputs.code != '0'
+        run: |
+          echo "fetch_live_alerts.py exited ${{ steps.fetch.outputs.code }}."
+          echo "3 means a source was down and the board was still committed"
+          echo "from what the run did get. Any other code means the script"
+          echo "refused to finish and nothing was committed. Read the"
+          echo "'Fetch live alerts' step above for which source and why."
+          exit 1

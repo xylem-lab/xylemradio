@@ -1729,7 +1729,31 @@
   /* One store per machine language, named here and nowhere else, so adding
      a language is a line in this map and a line in LANGS rather than a
      third copy of every branch below (2026-12-14, Swahili). */
-  var MACHINE = { ngk: 'MACHINE_NGK', sw: 'MACHINE_SW' };
+  /* Ngakarimojong is OUT of this map (2026-12-27, Pradeep), so every
+     Ngakarimojong card falls to AID below: English carrying the workshop
+     words. Two reasons, and either alone is enough.
+
+     The vocabulary. Against Gordon's own 15 workshop terms the machine
+     scored 1 clear hit and 11 misses (notes/api-vs-gordon-wordlist.md).
+     Gordon read the push sheet on 26 Dec and said the language in it is
+     largely Ateso, not Ngakarimojong. Measured on character 4-grams it
+     leans Ngakarimojong, not Ateso (corpus/README.md), so his words are
+     about the vocabulary rather than the language: right language, wrong
+     words. To a speaker that reads as foreign either way.
+
+     The numbers went stale. The Sunbird key had been returning 401 on
+     every daily run since at least 21 Dec and the script treats a failed
+     translation as 'keep what you have', so the Kotido line sat at 10
+     days in Ngakarimojong while the English counted on to 20. A presenter
+     reading the local line on air broadcast a wrong number for a week.
+
+     This is a line in a map, deliberately. A speaker's text on a standing
+     reading has always won over the machine, so the day Gordon's lines
+     land they show with no code change, and putting ngk back is this one
+     line plus MACHINE_NGK in tools/fetch_live_alerts.py. Kiswahili is
+     untouched: nobody has checked it either, but it was never measured
+     wrong and it is not what Gordon reads. */
+  var MACHINE = { sw: 'MACHINE_SW' };
 
   function machineText(st, lang) {
     var store = window[MACHINE[lang]];
