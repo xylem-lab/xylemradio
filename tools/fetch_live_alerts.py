@@ -70,6 +70,32 @@ THRESHOLDS = {
 
 # Open-Meteo needs coordinates and the app's district records carry none, so the
 # centroids live here rather than in data.js, which is the app's own shape.
+# ---------------------------------------------------------------- baseline
+# A dry spell is news only when it is long FOR THE DATE. Karamoja's rains run
+# April to August, so a flat trigger fires through the whole of November to
+# March: measured over 2015 to 2025, a Kotido day in December sits inside a
+# 10+ day dry run 51% of the time, in January 69%, in February 73%. The board
+# was warning about ordinary weather for a third of the year, which is worse
+# than silence because it teaches a presenter to stop reading the board.
+#
+# tools/dry_baseline.json holds, per district and per day of the year, the
+# median and the 90th percentile of the dry run ending on that date. A spell
+# has to clear BOTH the old floor and that date's p90. Against the same 11
+# years this takes firing days from 24.7% to 8.4%, about 3.5 spells a district
+# a year, spread across the calendar instead of piled into the dry season, and
+# it still catches the real ones: 61 days in March 2015, 54 in January 2017,
+# and the 10-day gaps mid-rains that matter to a crop.
+#
+# Rebuild it with tools/build_dry_baseline.py. It is read once here, not
+# fetched: climate normals do not move day to day and the daily job should
+# not depend on a second API. (2026-12-27, Pradeep.)
+BASELINE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                             'dry_baseline.json')
+
+def load_baseline():
+    with open(BASELINE_PATH) as f:
+        return json.load(f)
+
 DISTRICTS = [
     ('kotido',        'Kotido',        3.0283, 34.1331),
     ('kaabong',       'Kaabong',       3.5126, 34.1331),
@@ -174,7 +200,7 @@ def noaa_oni():
 # prose does not survive a 24-word body with two sentences and no repeat of a
 # headline word. Change a template and re-run the gate before you trust it.
 
-def dry_reading(did, name, days, upto):
+def dry_reading(did, name, days, upto, median):
     return {
         'id': 'auto-dry-' + did, 'gen': True,
         'arrived': iso_now(), 'from': upto[:7], 'to': None,
@@ -185,11 +211,18 @@ def dry_reading(did, name, days, upto):
         # out loud. The count is backwards: days already elapsed under the
         # threshold, up to `upto` (2026-12-27, Pradeep).
         'label': '%s has had no rain for %d days' % (name, days),
-        'body': 'Water points and pasture come under strain when this runs on.',
+        # The count alone says nothing. A listener cannot tell whether 20 days
+        # is bad, and neither could we until the baseline was measured, so the
+        # body carries what normal looks like on this date. Keep it first: it
+        # is the sentence that makes the number mean something.
+        'body': ('Normal for this date is %d days. '
+                 'Water sources and grazing thin out as this runs longer.'
+                 % median),
         'act': ['Ask your local council which water points still work.',
                 'Open-Meteo'],
         'src': ('Open-Meteo daily observations, %d consecutive days under %.0f mm '
-                'to %s' % (days, THRESHOLDS['dry_day_mm'], upto)),
+                'to %s, against a 2015 to 2025 normal of %d'
+                % (days, THRESHOLDS['dry_day_mm'], upto, median)),
     }
 
 def heavy_day_reading(did, name, mm, when):
@@ -443,6 +476,13 @@ def write_machine(live, held):
 # -------------------------------------------------------------------- main
 
 def main():
+    # Hard failure, before anything is written. A missing or unreadable
+    # baseline must not quietly fall back to the flat trigger: that would put
+    # the dry season back on the board with nothing in the log to say so.
+    baseline = load_baseline()
+    print('dry baseline built %s from %s to %s'
+          % (baseline['built'], baseline['years'][0], baseline['years'][1]))
+
     standing = load_standing()
     manual = [r for r in standing if not r.get('gen')]
     previous = {r['id']: r for r in standing if r.get('gen')}
@@ -460,8 +500,15 @@ def main():
             fresh += [r for k, r in previous.items() if k.endswith('-' + did)]
             continue
         run, upto = longest_dry_run(observed)
-        if run >= THRESHOLDS['dry_spell_days']:
-            fresh.append(dry_reading(did, name, run, upto))
+        norm = baseline['districts'].get(did, {})
+        md = upto[5:]
+        usual = norm.get('median', {}).get(md)
+        unusual = norm.get('p90', {}).get(md)
+        # Both tests, not either. The floor keeps a 3-day gap out of the board
+        # in a month whose normal is 2; the p90 keeps the dry season out.
+        if (run >= THRESHOLDS['dry_spell_days'] and unusual is not None
+                and run >= unusual):
+            fresh.append(dry_reading(did, name, run, upto, usual))
         heavy = heavy_in_forecast(forecast)
         if heavy:
             kind, mm, when = heavy
