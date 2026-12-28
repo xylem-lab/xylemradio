@@ -2037,7 +2037,27 @@
      should cost one request, not four.                                   */
 
   var RAIN = {};          /* zone id (or 'region') -> {state, days} */
-  var ART_BOUNDS = [[-12.4096, 21.5882], [22.3373, 51.3529]];
+  /* MEASURED, not estimated (2026-12-27). These were the extent of the
+     printed map FRAME, but they were applied to the whole PNG, and the PNG
+     is a published figure: a title above the frame, tick labels left and
+     below, a colour bar under that. Leaflet stretched all of that furniture
+     across the bounds, so the data inside the frame was squeezed inward and
+     Karamoja's rain landed about 68km north and 33km east of Karamoja.
+     Pradeep saw it as borders that did not line up with anything.
+
+     The figure carries its own axis labels, so the georeference is readable
+     off the image rather than guessed: the six longitude labels sit 208.3px
+     apart and the seven latitude labels 208.25px, giving 41.66 px/deg east
+     and 41.65 px/deg north. Square pixels, plate carree, which is why
+     L.CRS.EPSG4326 is right. Both PNGs are now cropped to the frame's
+     interior (x 76..1330, y 82..1499 of the original 1362x1627) and these
+     are that interior's corners. The pane already draws its own heading,
+     legend and source line, so nothing was lost with the furniture.
+
+     Re-crop and re-measure together if the figure is ever replaced: a new
+     render with a different margin makes these numbers wrong again, and
+     wrong quietly, because a stretched raster still looks like a map. */
+  var ART_BOUNDS = [[-11.9328, 21.8315], [22.0888, 51.9323]];
 
   function rainKeyOf(a) { return a.zone || 'region'; }
 

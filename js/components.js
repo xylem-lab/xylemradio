@@ -1309,7 +1309,14 @@
 
   /* The crop's corners in degrees, and its pixel size. Change the crop and
      these change with it; nothing else needs to know. */
-  var ART = { lon0: 28, lon1: 40, lat0: -3, lat1: 7, w: 510, h: 416 };
+  /* Also measured (2026-12-27). These were round numbers, and round numbers
+     are the tell: the crop was never cut on whole degrees. Its exact place
+     in the full CHIRPS figure was found by matching pixels, 256 of 256
+     exact, at x=348 y=714, which at the figure's own 41.66 px/deg makes the
+     corners below. The old 28..40 by -3..7 drew the district outline about
+     54km east of the rain it was meant to sit on. */
+  var ART = { lon0: 28.3605, lon1: 40.6025, lat0: -3.0733, lat1: 6.9147,
+              w: 510, h: 416 };
 
   /* Karamoja is about a fortieth of this map's width, so nine district
      outlines drawn at that size are a scribble, not a boundary. The
