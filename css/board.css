@@ -3135,16 +3135,6 @@ body[data-sheet="true"] { overflow: hidden; }
 
 [data-theme="dark"] .rail[data-aura="night"] { --aura-lift: 66%; --aura-str: 0.58; }
 
-/* The National Geographic frame beside the Xylem mark. It is a partner's
-   trademark, so it is not restyled to match the board: no tint, no filter,
-   no recolour. It only gets a height, and the ratio does the rest. */
-.topMarkNg {
-  flex: 0 0 auto;
-  width: auto;
-  height: 20px;
-  object-fit: contain;
-}
-
 /* ---- The popover's single glyph -----------------------------------------
    It stands where the rows' three tiles used to, so the header keeps the
    left edge the rows read against. .popHead is a space-between row, so the
