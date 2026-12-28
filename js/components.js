@@ -1216,10 +1216,21 @@
     '</button>';
   }
 
+  /* No source, no line (2026-12-28). Seven district actions carry a null
+     source and esc() turns null into '', so each drew an empty <p> that
+     still cost a 16px line under the advice while its neighbours showed a
+     source. The fix is NOT to give them one: three of the seven are the
+     project's own instruction to the presenter ("Check with the project
+     team before you read anything on air") and the rest are generic
+     household guidance that no outside body issued. Crediting FEWS NET or
+     a broadcast script for those would be a fabrication, which is worse
+     than a blank. Absence is the honest signal, and it reads as absence
+     only once the empty line is gone. */
   function evidenceRow(e) {
+    var src = esc(e.src);
     return '<div class="xrEv">' +
       '<p class="xrEvFact">' + esc(e.fact) + '</p>' +
-      '<p class="xrEvSrc">' + esc(e.src) + '</p>' +
+      (src ? '<p class="xrEvSrc">' + src + '</p>' : '') +
     '</div>';
   }
 
