@@ -218,8 +218,16 @@ def dry_reading(did, name, days, upto, median):
         'body': ('Normal for this date is %d days. '
                  'Water sources and grazing thin out as this runs longer.'
                  % median),
-        'act': ['Ask your local council which water points still work.',
-                'Open-Meteo'],
+        # Open-Meteo measures rain. It did not write this advice, and
+        # crediting it was the kind of attribution error that is invisible
+        # until somebody checks a number against the body that issued it.
+        # Only Napak carries a 'dry'-tagged district action, so for the
+        # other eight districts this line is what actually goes out; it is
+        # the standing Kotido line word for word, water office included
+        # (js/data.js s-dry), under the source that really wrote it.
+        'act': ['Ask your local council which water points still work. '
+                'Water office: 0200 907 749.',
+                'Broadcast script, November 2026'],
         'src': ('Open-Meteo daily observations, %d consecutive days under %.0f mm '
                 'to %s, against a 2015 to 2025 normal of %d'
                 % (days, THRESHOLDS['dry_day_mm'], upto, median)),
